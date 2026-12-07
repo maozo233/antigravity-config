@@ -1,67 +1,50 @@
 # Antigravity Global Config
 
-Personal cross-device configuration for Google Antigravity (Windows & macOS), containing:
+Personal cross-device configuration for Google Antigravity (Windows & macOS).
 
-- **`GEMINI.md`**: Global rules (`HANDOFF` lifecycle + `AGENTS.md` promotion prompt, adaptive multi-model parallel scheduling & fallback, and output language conventions).
-- **`agents/`**: 4 global custom subagents (`fast-runner`, `core-architect`, `code-auditor`, `gemini-fallback`).
-- **`skills/save/`**: Global `/save` skill for incremental, section-scoped `HANDOFF.md` updates.
-- **Agy Powertools**: Optional automated installation via the official repository ([WhiteBr1ck/agy-powertools](https://github.com/WhiteBr1ck/agy-powertools)).
+> **For AI Agents (Auto-Sync):** If the user asks you to configure or sync Antigravity from this repo (e.g., *"根据这个 git 库配置 antigravity"*), read [AGENTS.md](./AGENTS.md) and execute `./scripts/sync.ps1` (Windows) or `sh ./scripts/sync.sh` (macOS/Linux). Do not force-quit the running client.
 
-## Directory Layout
+## Included Configurations
 
-```text
-.
-├── GEMINI.md               -> ~/.gemini/GEMINI.md
-├── agents/                 -> ~/.gemini/config/agents/
-│   ├── fast-runner.md
-│   ├── core-architect.md
-│   ├── code-auditor.md
-│   └── gemini-fallback.md
-├── skills/
-│   └── save/
-│       └── SKILL.md        -> ~/.gemini/config/skills/save/SKILL.md
-└── scripts/
-    ├── sync.ps1            # Windows sync & optional Powertools installer
-    └── sync.sh             # macOS / Linux sync & optional Powertools installer
-```
+1. **`GEMINI.md`** (`~/.gemini/GEMINI.md`):
+   - `HANDOFF.md` auto-read / incremental merge & `AGENTS.md` promotion reminder rules
+   - Adaptive multi-model parallel scheduling & fallback rules
+   - Output language conventions
+2. **`agents/`** (`~/.gemini/config/agents/`):
+   - `fast-runner.md` (`flash`)
+   - `core-architect.md` (`inherit`)
+   - `code-auditor.md` (`inherit`)
+   - `gemini-fallback.md` (`pro`)
+3. **`skills/save/`** (`~/.gemini/config/skills/save/SKILL.md`):
+   - Global `/save` skill for section-scoped `HANDOFF.md` updates and `AGENTS.md` reminders
+4. **`powertools/`** (`~/.gemini/antigravity/plugin_data/agy-powertools/`):
+   - `settings.json` & `custom.css` (sanitized UI/feature preferences, no credentials)
+   - Automatic installation of [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools) when not yet installed
 
 ## Quick Setup on a New Machine
 
-### Windows (PowerShell)
+### Option A: Let Antigravity Do It Automatically
 
+Send this message in Antigravity on any machine (Windows or macOS):
+
+> 请根据 `https://github.com/maozo233/antigravity-config` 这个 git 库配置我的 Antigravity。
+
+### Option B: Run Manually
+
+**Windows (PowerShell):**
 ```powershell
-git clone <your-private-repo-url> antigravity-config
+git clone https://github.com/maozo233/antigravity-config.git
 cd antigravity-config
-
-# Sync rules, subagents, and /save skill
 powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/sync.ps1
-
-# Sync everything AND install/update Agy Powertools
-powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/sync.ps1 -InstallPowertools
 ```
 
-### macOS / Linux
-
+**macOS / Linux:**
 ```bash
-git clone <your-private-repo-url> antigravity-config
+git clone https://github.com/maozo233/antigravity-config.git
 cd antigravity-config
-
-# Sync rules, subagents, and /save skill
 sh ./scripts/sync.sh
-
-# Sync everything AND install/update Agy Powertools
-sh ./scripts/sync.sh --install-powertools
 ```
 
-## Updating From a Machine
-
-1. Edit the files in this repo (or copy updated files back from `~/.gemini/`).
-2. Run the sync script locally to apply changes.
-3. Commit and push to your private remote.
-4. On your other machine, run `git pull` followed by the sync script.
-
-## Installing Agy Powertools via Agent Prompt (Alternative)
-
-If you prefer letting Antigravity install Agy Powertools interactively:
-
-> Please install Agy Powertools from https://github.com/WhiteBr1ck/agy-powertools. Read its README and docs/INSTALL_AGENT.md first, run the official unified installer using existing Node.js or Antigravity's bundled runtime, preserve all other plugins/accounts/chats, do not force-quit the current client, and report the installed version.
+**Optional flags:**
+- Force reinstall/update Agy Powertools: `-InstallPowertools` (Windows) / `--install-powertools` (macOS/Linux)
+- Skip Agy Powertools installation: `-SkipPowertools` (Windows) / `--skip-powertools` (macOS/Linux)

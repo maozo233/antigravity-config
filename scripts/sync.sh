@@ -2,12 +2,14 @@
 set -eu
 
 INSTALL_POWERTOOLS=0
+SKIP_POWERTOOLS=0
 for arg in "$@"; do
   case "$arg" in
     --install-powertools) INSTALL_POWERTOOLS=1 ;;
+    --skip-powertools) SKIP_POWERTOOLS=1 ;;
     *)
       echo "Unknown option: $arg" >&2
-      echo "Usage: sh ./scripts/sync.sh [--install-powertools]" >&2
+      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools]" >&2
       exit 1
       ;;
   esac
@@ -19,10 +21,12 @@ GEMINI_DIR="$HOME/.gemini"
 CONFIG_DIR="$GEMINI_DIR/config"
 AGENTS_DIR="$CONFIG_DIR/agents"
 SAVE_SKILL_DIR="$CONFIG_DIR/skills/save"
+POWERTOOLS_PLUGIN_DIR="$CONFIG_DIR/plugins/agy-powertools"
+POWERTOOLS_DATA_DIR="$GEMINI_DIR/antigravity/plugin_data/agy-powertools"
 
-mkdir -p "$GEMINI_DIR" "$AGENTS_DIR" "$SAVE_SKILL_DIR"
+mkdir -p "$GEMINI_DIR" "$AGENTS_DIR" "$SAVE_SKILL_DIR" "$POWERTOOLS_DATA_DIR"
 
-# 1. Sync global rules (GEMINI.md)
+# 1. Sync global rules (GEMINI.md: HANDOFF + AGENTS.md reminder + parallel scheduling + language)
 cp -f "$REPO_ROOT/GEMINI.md" "$GEMINI_DIR/GEMINI.md"
 echo "[OK] Synced GEMINI.md -> $GEMINI_DIR/GEMINI.md"
 
@@ -44,15 +48,25 @@ done
 cp -f "$REPO_ROOT/skills/save/SKILL.md" "$SAVE_SKILL_DIR/SKILL.md"
 echo "[OK] Synced skill -> $SAVE_SKILL_DIR/SKILL.md"
 
-# 4. Optionally install/update Agy Powertools
-if [ "$INSTALL_POWERTOOLS" -eq 1 ]; then
+# 4. Install/update Agy Powertools automatically if missing (or forced)
+if [ "$SKIP_POWERTOOLS" -eq 0 ] && { [ "$INSTALL_POWERTOOLS" -eq 1 ] || [ ! -f "$POWERTOOLS_PLUGIN_DIR/plugin.json" ]; }; then
   TEMP_DIR="$(mktemp -d)"
   trap 'rm -rf "$TEMP_DIR"' EXIT INT TERM
-  echo "[INFO] Cloning Agy Powertools into $TEMP_DIR ..."
+  echo "[INFO] Installing Agy Powertools from GitHub into $TEMP_DIR ..."
   git clone --depth 1 https://github.com/WhiteBr1ck/agy-powertools.git "$TEMP_DIR"
   (cd "$TEMP_DIR" && sh ./install.sh)
-  echo "[OK] Agy Powertools installed. Restart Antigravity if UI entry is not visible yet."
+  echo "[OK] Agy Powertools installed."
+else
+  echo "[INFO] Agy Powertools already installed (or skipped)."
 fi
 
+# 5. Sync Agy Powertools settings & custom.css
+for cfg in settings.json custom.css; do
+  if [ -f "$REPO_ROOT/powertools/$cfg" ]; then
+    cp -f "$REPO_ROOT/powertools/$cfg" "$POWERTOOLS_DATA_DIR/$cfg"
+    echo "[OK] Synced Powertools config -> $POWERTOOLS_DATA_DIR/$cfg"
+  fi
+done
+
 echo ""
-echo "Done. Open a new Antigravity conversation for updated rules and subagents to take effect."
+echo "Done. Open a new Antigravity conversation (and restart Antigravity if Powertools was freshly installed)."
