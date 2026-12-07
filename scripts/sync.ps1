@@ -1,5 +1,6 @@
 param(
-    [switch]$InstallPowertools
+    [switch]$InstallPowertools,
+    [switch]$SkipPowertools
 )
 
 $ErrorActionPreference = "Stop"
@@ -9,10 +10,12 @@ $GeminiDir = Join-Path $HOME ".gemini"
 $ConfigDir = Join-Path $GeminiDir "config"
 $AgentsDir = Join-Path $ConfigDir "agents"
 $SaveSkillDir = Join-Path $ConfigDir "skills\save"
+$PowertoolsPluginDir = Join-Path $ConfigDir "plugins\agy-powertools"
+$PowertoolsDataDir = Join-Path $GeminiDir "antigravity\plugin_data\agy-powertools"
 
-New-Item -ItemType Directory -Force -Path $GeminiDir, $AgentsDir, $SaveSkillDir | Out-Null
+New-Item -ItemType Directory -Force -Path $GeminiDir, $AgentsDir, $SaveSkillDir, $PowertoolsDataDir | Out-Null
 
-# 1. Sync global rules (GEMINI.md)
+# 1. Sync global rules (GEMINI.md: HANDOFF + AGENTS.md reminder + parallel scheduling + language)
 Copy-Item -Force (Join-Path $RepoRoot "GEMINI.md") (Join-Path $GeminiDir "GEMINI.md")
 Write-Host "[OK] Synced GEMINI.md -> $GeminiDir\GEMINI.md"
 
@@ -35,21 +38,34 @@ Get-ChildItem -Path (Join-Path $RepoRoot "agents") -Filter "*.md" | ForEach-Obje
 Copy-Item -Force (Join-Path $RepoRoot "skills\save\SKILL.md") (Join-Path $SaveSkillDir "SKILL.md")
 Write-Host "[OK] Synced skill -> $SaveSkillDir\SKILL.md"
 
-# 4. Optionally install/update Agy Powertools
-if ($InstallPowertools) {
+# 4. Install/update Agy Powertools automatically if missing (or forced)
+$ShouldInstallPowertools = (-not $SkipPowertools) -and ($InstallPowertools -or (-not (Test-Path (Join-Path $PowertoolsPluginDir "plugin.json"))))
+if ($ShouldInstallPowertools) {
     $TempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("agy-powertools-" + [guid]::NewGuid().ToString("N"))
-    Write-Host "[INFO] Cloning Agy Powertools into $TempDir ..."
+    Write-Host "[INFO] Installing Agy Powertools from GitHub into $TempDir ..."
     try {
         git clone --depth 1 https://github.com/WhiteBr1ck/agy-powertools.git $TempDir
         Push-Location $TempDir
         powershell -NoProfile -ExecutionPolicy Bypass -File ./install.ps1
         Pop-Location
-        Write-Host "[OK] Agy Powertools installed. Restart Antigravity if UI entry is not visible yet."
+        Write-Host "[OK] Agy Powertools installed."
     } finally {
         if (Test-Path $TempDir) {
             Remove-Item -Recurse -Force $TempDir -ErrorAction SilentlyContinue
         }
     }
+} else {
+    Write-Host "[INFO] Agy Powertools already installed (or skipped)."
 }
 
-Write-Host "`nDone. Open a new Antigravity conversation for updated rules and subagents to take effect."
+# 5. Sync Agy Powertools settings & custom.css
+$PowertoolsSrcDir = Join-Path $RepoRoot "powertools"
+foreach ($file in @("settings.json", "custom.css")) {
+    $src = Join-Path $PowertoolsSrcDir $file
+    if (Test-Path $src) {
+        Copy-Item -Force $src (Join-Path $PowertoolsDataDir $file)
+        Write-Host "[OK] Synced Powertools config -> $PowertoolsDataDir\$file"
+    }
+}
+
+Write-Host "`nDone. Open a new Antigravity conversation (and restart Antigravity if Powertools was freshly installed)."

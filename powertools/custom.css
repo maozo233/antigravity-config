@@ -1,0 +1,33 @@
+/* ===== Powertools LAN Custom CSS 联动测试 ===== */
+
+/* 1. 浅色模式：暖纸白卡片 + 陶土橙主色 + 20px 大圆角 */
+:root {
+  --background: #faf6f0;
+  --card: #fffdf9;
+  --sidebar: #f5efe6;
+  --secondary: #f2e8dc;
+  --foreground: #2b2118;
+  --muted-foreground: #7c6a58;
+  --primary: #d95d39;
+  --border: rgba(217, 93, 57, 0.24);
+  --success: #0d9488;
+  --warning: #d97706;
+  --error: #e11d48;
+  --radius: 20px;
+}
+
+/* 2. 暗色模式：深紫卡片 + 霓虹粉紫主色（验证 .dark 不再被默认暗色覆盖） */
+.dark {
+  --background: #13101c;
+  --card: #1d172c;
+  --sidebar: #171224;
+  --secondary: #2a2140;
+  --foreground: #f6f0ff;
+  --muted-foreground: #b4a3d4;
+  --primary: #e879f9;
+  --border: rgba(232, 121, 249, 0.28);
+  --success: #34d399;
+  --warning: #fbbf24;
+  --error: #fb7185;
+  --radius: 20px;
+}
