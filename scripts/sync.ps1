@@ -1,6 +1,8 @@
 param(
     [switch]$InstallPowertools,
-    [switch]$SkipPowertools
+    [switch]$SkipPowertools,
+    [switch]$WithCodex,
+    [switch]$SkipCodex
 )
 
 $ErrorActionPreference = "Stop"
@@ -69,6 +71,29 @@ foreach ($file in @("settings.json", "custom.css")) {
     if (Test-Path $src) {
         Copy-Item -Force $src (Join-Path $PowertoolsDataDir $file)
         Write-Host "[OK] Synced Powertools config -> $PowertoolsDataDir\$file"
+    }
+}
+
+# 6. Optional: mount ChatGPT Plus (Codex) subagent plugin on demand
+$CodexSrcDir = Join-Path $RepoRoot "plugins\codex-plus-bridge"
+$CodexDstDir = Join-Path $ConfigDir "plugins\codex-plus-bridge"
+if ((Test-Path $CodexSrcDir) -and (-not $SkipCodex)) {
+    $MountCodex = $false
+    if ($WithCodex -or (Test-Path (Join-Path $CodexDstDir "plugin.json"))) {
+        $MountCodex = $true
+    } elseif ([Environment]::UserInteractive -and (-not [Console]::IsInputRedirected)) {
+        $Reply = Read-Host "Mount optional ChatGPT Plus (Codex) subagent plugin? [y/N]"
+        if ($Reply -match '^(y|yes)$') {
+            $MountCodex = $true
+        }
+    }
+
+    if ($MountCodex) {
+        New-Item -ItemType Directory -Force -Path $CodexDstDir | Out-Null
+        Copy-Item -Recurse -Force (Join-Path $CodexSrcDir "*") $CodexDstDir
+        Write-Host "[OK] Synced optional plugin -> $CodexDstDir (ships disabled by default; enable in Antigravity Customizations after running 'npm install -g @openai/codex && codex login')"
+    } else {
+        Write-Host "[INFO] Skipped optional codex-plus-bridge plugin (pass -WithCodex to mount)."
     }
 }
 

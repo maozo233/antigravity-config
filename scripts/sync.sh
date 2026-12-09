@@ -3,13 +3,17 @@ set -eu
 
 INSTALL_POWERTOOLS=0
 SKIP_POWERTOOLS=0
+WITH_CODEX=0
+SKIP_CODEX=0
 for arg in "$@"; do
   case "$arg" in
     --install-powertools) INSTALL_POWERTOOLS=1 ;;
     --skip-powertools) SKIP_POWERTOOLS=1 ;;
+    --with-codex) WITH_CODEX=1 ;;
+    --skip-codex) SKIP_CODEX=1 ;;
     *)
       echo "Unknown option: $arg" >&2
-      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools]" >&2
+      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools] [--with-codex | --skip-codex]" >&2
       exit 1
       ;;
   esac
@@ -72,6 +76,30 @@ for cfg in settings.json custom.css; do
     echo "[OK] Synced Powertools config -> $POWERTOOLS_DATA_DIR/$cfg"
   fi
 done
+
+# 6. Optional: mount ChatGPT Plus (Codex) subagent plugin on demand
+CODEX_SRC_DIR="$REPO_ROOT/plugins/codex-plus-bridge"
+CODEX_DST_DIR="$CONFIG_DIR/plugins/codex-plus-bridge"
+if [ -d "$CODEX_SRC_DIR" ] && [ "$SKIP_CODEX" -eq 0 ]; then
+  MOUNT_CODEX=0
+  if [ "$WITH_CODEX" -eq 1 ] || [ -f "$CODEX_DST_DIR/plugin.json" ]; then
+    MOUNT_CODEX=1
+  elif [ -t 0 ]; then
+    printf "Mount optional ChatGPT Plus (Codex) subagent plugin? [y/N]: "
+    read -r REPLY || REPLY=""
+    case "$REPLY" in
+      y|Y|yes|YES) MOUNT_CODEX=1 ;;
+    esac
+  fi
+
+  if [ "$MOUNT_CODEX" -eq 1 ]; then
+    mkdir -p "$CODEX_DST_DIR"
+    cp -R "$CODEX_SRC_DIR/." "$CODEX_DST_DIR/"
+    echo "[OK] Synced optional plugin -> $CODEX_DST_DIR (ships disabled by default; enable in Antigravity Customizations after running 'npm install -g @openai/codex && codex login')"
+  else
+    echo "[INFO] Skipped optional codex-plus-bridge plugin (pass --with-codex to mount)."
+  fi
+fi
 
 echo ""
 echo "Done. Open a new Antigravity conversation (and restart Antigravity if Powertools was freshly installed)."
