@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a reproducible bug or unexpected behavior
+title: "[scope] Brief summary of the issue"
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue. This project is independently maintained and reviewed asynchronously.
+  - type: input
+    id: environment
+    attributes:
+      label: Version & Environment
+      description: App/commit version, OS, and browser or runtime version.
+      placeholder: "e.g. v1.0.7 / Windows 11 24H2 / Node.js v22"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal steps required to trigger the issue.
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: What you expected to happen and what actually happened.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots, Screen Recording, or Logs (Optional)
+      description: Attach visual evidence or relevant console/error output.
+    validations:
+      required: false

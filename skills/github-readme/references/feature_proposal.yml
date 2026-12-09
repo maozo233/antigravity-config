@@ -1,0 +1,30 @@
+name: Feature / UX Proposal
+description: Suggest a focused feature or workflow improvement
+title: "[scope] Brief summary of the proposal"
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep proposals scoped to concrete user workflows. This project is independently maintained and reviewed asynchronously.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use Case & Pain Point
+      description: What workflow or problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Interaction / Behavior
+      description: Describe the expected user-visible behavior and edge cases.
+    validations:
+      required: true
+  - type: textarea
+    id: non_goals
+    attributes:
+      label: Non-Goals / Scope Boundaries (Optional)
+      description: Anything intentionally left out to keep the tool focused.
+    validations:
+      required: false
