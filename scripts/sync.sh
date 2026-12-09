@@ -20,11 +20,11 @@ REPO_ROOT="$(dirname -- "$SCRIPT_DIR")"
 GEMINI_DIR="$HOME/.gemini"
 CONFIG_DIR="$GEMINI_DIR/config"
 AGENTS_DIR="$CONFIG_DIR/agents"
-SAVE_SKILL_DIR="$CONFIG_DIR/skills/save"
+SKILLS_DIR="$CONFIG_DIR/skills"
 POWERTOOLS_PLUGIN_DIR="$CONFIG_DIR/plugins/agy-powertools"
 POWERTOOLS_DATA_DIR="$GEMINI_DIR/antigravity/plugin_data/agy-powertools"
 
-mkdir -p "$GEMINI_DIR" "$AGENTS_DIR" "$SAVE_SKILL_DIR" "$POWERTOOLS_DATA_DIR"
+mkdir -p "$GEMINI_DIR" "$AGENTS_DIR" "$SKILLS_DIR" "$POWERTOOLS_DATA_DIR"
 
 # 1. Sync global rules (GEMINI.md: HANDOFF + AGENTS.md reminder + parallel scheduling + language)
 cp -f "$REPO_ROOT/GEMINI.md" "$GEMINI_DIR/GEMINI.md"
@@ -44,9 +44,14 @@ for agent_file in "$REPO_ROOT/agents"/*.md; do
   echo "[OK] Synced agent -> $AGENTS_DIR/$base"
 done
 
-# 3. Sync /save skill
-cp -f "$REPO_ROOT/skills/save/SKILL.md" "$SAVE_SKILL_DIR/SKILL.md"
-echo "[OK] Synced skill -> $SAVE_SKILL_DIR/SKILL.md"
+# 3. Sync all global skills (recursively, including references/)
+for skill_dir in "$REPO_ROOT/skills"/*; do
+  [ -d "$skill_dir" ] || continue
+  skill_name="$(basename "$skill_dir")"
+  mkdir -p "$SKILLS_DIR/$skill_name"
+  cp -R "$skill_dir/." "$SKILLS_DIR/$skill_name/"
+  echo "[OK] Synced skill -> $SKILLS_DIR/$skill_name"
+done
 
 # 4. Install/update Agy Powertools automatically if missing (or forced)
 if [ "$SKIP_POWERTOOLS" -eq 0 ] && { [ "$INSTALL_POWERTOOLS" -eq 1 ] || [ ! -f "$POWERTOOLS_PLUGIN_DIR/plugin.json" ]; }; then

@@ -9,11 +9,11 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 $GeminiDir = Join-Path $HOME ".gemini"
 $ConfigDir = Join-Path $GeminiDir "config"
 $AgentsDir = Join-Path $ConfigDir "agents"
-$SaveSkillDir = Join-Path $ConfigDir "skills\save"
+$SkillsDir = Join-Path $ConfigDir "skills"
 $PowertoolsPluginDir = Join-Path $ConfigDir "plugins\agy-powertools"
 $PowertoolsDataDir = Join-Path $GeminiDir "antigravity\plugin_data\agy-powertools"
 
-New-Item -ItemType Directory -Force -Path $GeminiDir, $AgentsDir, $SaveSkillDir, $PowertoolsDataDir | Out-Null
+New-Item -ItemType Directory -Force -Path $GeminiDir, $AgentsDir, $SkillsDir, $PowertoolsDataDir | Out-Null
 
 # 1. Sync global rules (GEMINI.md: HANDOFF + AGENTS.md reminder + parallel scheduling + language)
 Copy-Item -Force (Join-Path $RepoRoot "GEMINI.md") (Join-Path $GeminiDir "GEMINI.md")
@@ -34,9 +34,13 @@ Get-ChildItem -Path (Join-Path $RepoRoot "agents") -Filter "*.md" | ForEach-Obje
     Write-Host "[OK] Synced agent -> $AgentsDir\$($_.Name)"
 }
 
-# 3. Sync /save skill
-Copy-Item -Force (Join-Path $RepoRoot "skills\save\SKILL.md") (Join-Path $SaveSkillDir "SKILL.md")
-Write-Host "[OK] Synced skill -> $SaveSkillDir\SKILL.md"
+# 3. Sync all global skills (recursively, including references/)
+Get-ChildItem -Path (Join-Path $RepoRoot "skills") -Directory | ForEach-Object {
+    $TargetSkillDir = Join-Path $SkillsDir $_.Name
+    New-Item -ItemType Directory -Force -Path $TargetSkillDir | Out-Null
+    Copy-Item -Recurse -Force (Join-Path $_.FullName "*") $TargetSkillDir
+    Write-Host "[OK] Synced skill -> $TargetSkillDir"
+}
 
 # 4. Install/update Agy Powertools automatically if missing (or forced)
 $ShouldInstallPowertools = (-not $SkipPowertools) -and ($InstallPowertools -or (-not (Test-Path (Join-Path $PowertoolsPluginDir "plugin.json"))))

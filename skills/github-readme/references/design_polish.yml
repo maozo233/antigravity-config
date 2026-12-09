@@ -1,0 +1,27 @@
+name: Design & Interaction Polish
+description: Report a visual alignment, typography, motion, theme, or accessibility issue
+title: "[ui] Brief summary of the visual or interaction issue"
+labels: ["design-polish", "triage"]
+body:
+  - type: input
+    id: surface
+    attributes:
+      label: Page / Breakpoint / Theme
+      description: Where the issue occurs (Desktop/Mobile, Light/Dark, Reduced Motion).
+      placeholder: "e.g. Detail Modal / Mobile 390px / Dark Mode"
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: Visual or Interaction Issue
+      description: Describe alignment, spacing, typography, focus state, or motion discrepancy.
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Screenshot or Figma Reference (Optional)
+      description: Attach a screenshot or note the expected design reference.
+    validations:
+      required: false
