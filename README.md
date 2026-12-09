@@ -21,6 +21,10 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS).
 4. **`powertools/`** (`~/.gemini/antigravity/plugin_data/agy-powertools/`):
    - `settings.json` & `custom.css` (sanitized UI/feature preferences, no credentials)
    - Automatic installation of [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools) when not yet installed
+5. **`plugins/codex-plus-bridge/`** *(optional, opt-in)* (`~/.gemini/config/plugins/codex-plus-bridge/`):
+   - Bridges a local **ChatGPT Plus** subscription (`@openai/codex` CLI mode) into Antigravity via a lightweight `codex-worker` (`flash_lite`) subagent
+   - Ships with `"disabled": true` and requires explicit confirmation during sync (`--with-codex` / `-WithCodex` or interactive `[y/N]` prompt)
+   - When enabled, activates 1:1 dual-pool quota balancing and cross-model code review rules with automatic failover
 
 ## Quick Setup on a New Machine
 
@@ -49,3 +53,5 @@ sh ./scripts/sync.sh
 **Optional flags:**
 - Force reinstall/update Agy Powertools: `-InstallPowertools` (Windows) / `--install-powertools` (macOS/Linux)
 - Skip Agy Powertools installation: `-SkipPowertools` (Windows) / `--skip-powertools` (macOS/Linux)
+- Mount optional ChatGPT Plus (Codex) plugin: `-WithCodex` (Windows) / `--with-codex` (macOS/Linux)
+- Skip optional ChatGPT Plus (Codex) plugin: `-SkipCodex` (Windows) / `--skip-codex` (macOS/Linux)
