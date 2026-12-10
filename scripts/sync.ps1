@@ -91,7 +91,7 @@ if ((Test-Path $CodexSrcDir) -and (-not $SkipCodex)) {
     if ($MountCodex) {
         New-Item -ItemType Directory -Force -Path $CodexDstDir | Out-Null
         Copy-Item -Recurse -Force (Join-Path $CodexSrcDir "*") $CodexDstDir
-        Write-Host "[OK] Synced optional plugin -> $CodexDstDir (ships disabled by default; enable in Antigravity Customizations after running 'npm install -g @openai/codex && codex login')"
+        Write-Host "[OK] Synced optional plugin -> $CodexDstDir (enabled by default; disable in Antigravity Customizations if not needed)"
     } else {
         Write-Host "[INFO] Skipped optional codex-plus-bridge plugin (pass -WithCodex to mount)."
     }
