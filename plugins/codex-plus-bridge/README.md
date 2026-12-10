@@ -3,9 +3,9 @@
 An optional, cross-platform (macOS + Windows) Antigravity plugin that bridges your **ChatGPT Plus** subscription into Antigravity as a subagent (`codex-worker`) via OpenAI's official **Codex CLI** (`codex exec`).
 
 ## Features
-- **Zero-cost idle state**: Ships with `"disabled": true` in `plugin.json` — no background MCP process, no injected rules, and no context overhead until explicitly enabled.
+- **Enabled by default when mounted**: Ships ready to use once mounted via `-WithCodex` / `--with-codex` with zero background MCP process; you can disable it anytime in Antigravity Customizations (`customization://codex-plus-bridge`) to drop its rules and subagent completely.
 - **Cross-platform CLI mode**: Uses `codex exec` via a lightweight `flash_lite` bridge subagent, avoiding Windows/macOS MCP wrapper path issues.
-- **1:1 Quota Balancing & Cross-Model Review**: When enabled, injects dual-pool scheduling rules to split heavy coding ~1:1 between Antigravity and ChatGPT Plus, and routes code reviews to Codex for heterogeneous cross-checking.
+- **Task-Type Quota Balancing & Cross-Model Review**: Routes non-UI backend/logic modules, automated tests, root-cause debugging, and cross-model code reviews to Codex (~35%–40% ChatGPT Plus share), keeping orchestration, UI/visuals, and quick edits in Antigravity.
 - **Automatic Failover**: Cleanly falls back to the Antigravity pool if Codex is uninstalled, logged out, or hits Plus rate limits.
 
 ## Quick Setup
@@ -17,4 +17,4 @@ An optional, cross-platform (macOS + Windows) Antigravity plugin that bridges yo
    ```bash
    codex login
    ```
-3. Enable **Codex Plus Bridge** in Antigravity Customizations (`customization://codex-plus-bridge`).
+3. Sync with `-WithCodex` (Windows) or `--with-codex` (macOS/Linux); manage or toggle anytime in Antigravity Customizations (`customization://codex-plus-bridge`).
