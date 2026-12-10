@@ -95,7 +95,7 @@ if [ -d "$CODEX_SRC_DIR" ] && [ "$SKIP_CODEX" -eq 0 ]; then
   if [ "$MOUNT_CODEX" -eq 1 ]; then
     mkdir -p "$CODEX_DST_DIR"
     cp -R "$CODEX_SRC_DIR/." "$CODEX_DST_DIR/"
-    echo "[OK] Synced optional plugin -> $CODEX_DST_DIR (ships disabled by default; enable in Antigravity Customizations after running 'npm install -g @openai/codex && codex login')"
+    echo "[OK] Synced optional plugin -> $CODEX_DST_DIR (enabled by default; disable in Antigravity Customizations if not needed)"
   else
     echo "[INFO] Skipped optional codex-plus-bridge plugin (pass --with-codex to mount)."
   fi
