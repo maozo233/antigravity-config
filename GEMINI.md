@@ -23,7 +23,13 @@
    - 日常小改（3 个文件以内、简单修 Bug 或样式微调）严禁派发上述两个 `inherit` 子代理，避免重复读文件浪费主模型配额。
 4. **大上下文分流与限流兜底（随主模型区分）**：
    - **主模型为 Claude**：需要对大规模代码库进行重度只读扫描以节省配额时，或 `inherit` 子代理遇到 `429` 限流/配额耗尽时，主动改派 `gemini-fallback`（Gemini Pro/Neon 池）接管调研或审查任务。
-   - **主模型为 Gemini**：大上下文只读扫描由主代理直接完成或派 `gemini-fallback`；`codex-worker` 熔断（`CODEX_QUOTA_EXCEEDED` / `CODEX_NOT_INSTALLED` / `CODEX_NOT_LOGGED_IN`）后由 Gemini 池接管：实现与测试编写回归主代理，审查与根因排查改派 `gemini-fallback`。
+   - **主模型为 Gemini**：大上下文只读扫描由主代理直接完成或派 `gemini-fallback`。
+5. **`codex-worker` 不可用时的代码分工（插件未启用、未安装或熔断 `CODEX_QUOTA_EXCEEDED` / `CODEX_NOT_INSTALLED` / `CODEX_NOT_LOGGED_IN`，不论主模型）**：原本路由给 `codex-worker` 的代码任务全部回归 Antigravity 池对应模型，严禁因缺少 `codex-worker` 而降级给 `fast-runner`：
+   - **非 UI 复杂逻辑实现、核心算法、状态机与非 UI 测试编写** → 主代理直接完成（主模型为 Gemini 时即由 Neon 承担）；
+   - **非 UI 根因排查** → 主代理主导，需要大范围只读检索时派 `gemini-fallback` 辅助；
+   - **核心变更审查** → `gemini-fallback`（Pro，独立上下文），`code-auditor` 作为最后兜底；
+   - **机械性改动与测试/构建/lint 运行** → `fast-runner`（Flash/Hydrogen）；
+   - **跨 3 个以上文件的架构方案** → `core-architect`。
 
 
 # 语言输出规范
