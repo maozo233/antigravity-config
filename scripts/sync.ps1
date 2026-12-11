@@ -74,15 +74,23 @@ foreach ($file in @("settings.json", "custom.css")) {
     }
 }
 
-# 6. Optional: mount ChatGPT Plus (Codex) subagent plugin on demand
+# 6. Optional: install or update the ChatGPT Plus (Codex) subagent plugin.
+#    Always asks (install AND update) unless -WithCodex / -SkipCodex is given.
+#    Non-interactive runs without a flag skip it and leave any existing copy untouched.
+#    plugin.json ships with "disabled": true, so a fresh install starts disabled; once the
+#    user enables it in Antigravity Customizations, that choice wins over the manifest and
+#    survives later updates.
 $CodexSrcDir = Join-Path $RepoRoot "plugins\codex-plus-bridge"
 $CodexDstDir = Join-Path $ConfigDir "plugins\codex-plus-bridge"
 if ((Test-Path $CodexSrcDir) -and (-not $SkipCodex)) {
+    $CodexInstalled = Test-Path (Join-Path $CodexDstDir "plugin.json")
+    $CodexAction = if ($CodexInstalled) { "Update" } else { "Install" }
+
     $MountCodex = $false
-    if ($WithCodex -or (Test-Path (Join-Path $CodexDstDir "plugin.json"))) {
+    if ($WithCodex) {
         $MountCodex = $true
     } elseif ([Environment]::UserInteractive -and (-not [Console]::IsInputRedirected)) {
-        $Reply = Read-Host "Mount optional ChatGPT Plus (Codex) subagent plugin? [y/N]"
+        $Reply = Read-Host "$CodexAction optional ChatGPT Plus (codex-plus-bridge) plugin? [y/N]"
         if ($Reply -match '^(y|yes)$') {
             $MountCodex = $true
         }
@@ -91,9 +99,15 @@ if ((Test-Path $CodexSrcDir) -and (-not $SkipCodex)) {
     if ($MountCodex) {
         New-Item -ItemType Directory -Force -Path $CodexDstDir | Out-Null
         Copy-Item -Recurse -Force (Join-Path $CodexSrcDir "*") $CodexDstDir
-        Write-Host "[OK] Synced optional plugin -> $CodexDstDir (enabled by default; disable in Antigravity Customizations if not needed)"
+        if ($CodexInstalled) {
+            Write-Host "[OK] Updated codex-plus-bridge -> $CodexDstDir (existing enabled/disabled state is preserved)"
+        } else {
+            Write-Host "[OK] Installed codex-plus-bridge -> $CodexDstDir (disabled by default; enable it in Antigravity Customizations)"
+        }
+    } elseif ($CodexInstalled) {
+        Write-Host "[INFO] Kept existing codex-plus-bridge unchanged (pass -WithCodex to update)."
     } else {
-        Write-Host "[INFO] Skipped optional codex-plus-bridge plugin (pass -WithCodex to mount)."
+        Write-Host "[INFO] Skipped optional codex-plus-bridge plugin (pass -WithCodex to install)."
     }
 }
 

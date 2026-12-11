@@ -77,15 +77,24 @@ for cfg in settings.json custom.css; do
   fi
 done
 
-# 6. Optional: mount ChatGPT Plus (Codex) subagent plugin on demand
+# 6. Optional: install or update the ChatGPT Plus (Codex) subagent plugin.
+#    Always asks (install AND update) unless --with-codex / --skip-codex is given.
+#    Non-interactive runs without a flag skip it and leave any existing copy untouched.
+#    plugin.json ships with "disabled": true, so a fresh install starts disabled; once the
+#    user enables it in Antigravity Customizations, that choice wins over the manifest and
+#    survives later updates.
 CODEX_SRC_DIR="$REPO_ROOT/plugins/codex-plus-bridge"
 CODEX_DST_DIR="$CONFIG_DIR/plugins/codex-plus-bridge"
 if [ -d "$CODEX_SRC_DIR" ] && [ "$SKIP_CODEX" -eq 0 ]; then
+  CODEX_INSTALLED=0
+  [ -f "$CODEX_DST_DIR/plugin.json" ] && CODEX_INSTALLED=1
+  if [ "$CODEX_INSTALLED" -eq 1 ]; then CODEX_ACTION="Update"; else CODEX_ACTION="Install"; fi
+
   MOUNT_CODEX=0
-  if [ "$WITH_CODEX" -eq 1 ] || [ -f "$CODEX_DST_DIR/plugin.json" ]; then
+  if [ "$WITH_CODEX" -eq 1 ]; then
     MOUNT_CODEX=1
   elif [ -t 0 ]; then
-    printf "Mount optional ChatGPT Plus (Codex) subagent plugin? [y/N]: "
+    printf "%s optional ChatGPT Plus (codex-plus-bridge) plugin? [y/N]: " "$CODEX_ACTION"
     read -r REPLY || REPLY=""
     case "$REPLY" in
       y|Y|yes|YES) MOUNT_CODEX=1 ;;
@@ -95,9 +104,15 @@ if [ -d "$CODEX_SRC_DIR" ] && [ "$SKIP_CODEX" -eq 0 ]; then
   if [ "$MOUNT_CODEX" -eq 1 ]; then
     mkdir -p "$CODEX_DST_DIR"
     cp -R "$CODEX_SRC_DIR/." "$CODEX_DST_DIR/"
-    echo "[OK] Synced optional plugin -> $CODEX_DST_DIR (enabled by default; disable in Antigravity Customizations if not needed)"
+    if [ "$CODEX_INSTALLED" -eq 1 ]; then
+      echo "[OK] Updated codex-plus-bridge -> $CODEX_DST_DIR (existing enabled/disabled state is preserved)"
+    else
+      echo "[OK] Installed codex-plus-bridge -> $CODEX_DST_DIR (disabled by default; enable it in Antigravity Customizations)"
+    fi
+  elif [ "$CODEX_INSTALLED" -eq 1 ]; then
+    echo "[INFO] Kept existing codex-plus-bridge unchanged (pass --with-codex to update)."
   else
-    echo "[INFO] Skipped optional codex-plus-bridge plugin (pass --with-codex to mount)."
+    echo "[INFO] Skipped optional codex-plus-bridge plugin (pass --with-codex to install)."
   fi
 fi
 
