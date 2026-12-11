@@ -2,7 +2,7 @@
   "name": "codex-plus-bridge",
   "displayName": "Codex Plus Bridge",
   "version": "1.0.0",
-  "description": "Optional ChatGPT Plus (Codex CLI) subagent bridge for 1:1 quota balancing and cross-model code review across macOS and Windows.",
+  "description": "Optional ChatGPT Plus (Codex CLI) subagent bridge for task-type quota balancing (~35%–40% share) and cross-model code review across macOS and Windows.",
   "suggestedPrompts": [
     "Delegate this backend module to codex-worker and verify with fast-runner",
     "Run a cross-model code review on my recent changes via codex-worker",

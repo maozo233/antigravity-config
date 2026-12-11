@@ -1,6 +1,6 @@
 ---
 name: gemini-fallback
-description: 强制使用 Gemini Pro/Neon 层级，用于大上下文重度只读调研（节省主会话 Claude 额度），以及主会话/子代理触发限流或配额耗尽时接管高阶分析与审查。
+description: 强制使用 Gemini Pro/Neon 层级，用于大上下文重度只读调研、codex-worker 熔断后的审查与根因排查兜底，以及主会话为 Claude 时触发限流或配额耗尽时接管高阶分析与审查。
 model: pro
 subagent: true
 tools:
