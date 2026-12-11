@@ -16,7 +16,8 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS).
    - `code-auditor.md` (`inherit`)
    - `gemini-fallback.md` (`pro`)
 3. **`skills/`** (`~/.gemini/config/skills/`):
-   - `skills/save/` — Global `/save` skill for section-scoped `HANDOFF.md` updates and `AGENTS.md` reminders
+   - `skills/save/` — Global `/save` skill: section-scoped `HANDOFF.md` merge plus on-demand promotion of finalized conventions into `AGENTS.md`
+   - `skills/load/` — Global `/load` skill: read `AGENTS.md` + `HANDOFF.md` and reconcile them with live Git state when starting a new conversation (read-only)
    - `skills/github-readme/` — GitHub README, About/Topics, bilingual Release Notes, Conventional Commits, and reusable `.github/ISSUE_TEMPLATE/` YAML templates (`references/`)
 4. **`powertools/`** (`~/.gemini/antigravity/plugin_data/agy-powertools/`):
    - `settings.json` & `custom.css` (sanitized UI/feature preferences, no credentials)
