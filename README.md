@@ -20,6 +20,7 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS).
    - `skills/save/` — Global `/save` skill: section-scoped `HANDOFF.md` merge plus on-demand proposals for `AGENTS.md` (writes only after user confirmation)
    - `skills/load/` — Global `/load` skill: read `AGENTS.md` + `HANDOFF.md` and reconcile them with live Git state when starting a new conversation (read-only)
    - `skills/github-readme/` — GitHub README, About/Topics, bilingual Release Notes, Conventional Commits, and reusable `.github/ISSUE_TEMPLATE/` YAML templates (`references/`)
+   - `skills/sync-config/` — Global `/sync-config` skill for bidirectional sync (`pull`, `push`, `status`) via `scripts/sync.*` and `scripts/export.*`
 4. **`powertools/`** (`~/.gemini/antigravity/plugin_data/agy-powertools/`):
    - `settings.json` & `custom.css` (sanitized UI/feature preferences, no credentials)
    - Automatic installation of [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools) when not yet installed
