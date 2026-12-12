@@ -1,4 +1,4 @@
-# Codex Plus Bridge
+# Codex CLI Bridge
 
 An optional, cross-platform (macOS + Windows) Antigravity plugin that bridges your **ChatGPT** account into Antigravity as a subagent (`codex-worker`) via OpenAI's official **Codex CLI** (`codex exec`).
 
