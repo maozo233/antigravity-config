@@ -1,5 +1,5 @@
 {
-  "name": "codex-plus-bridge",
+  "name": "codex-cli-bridge",
   "displayName": "Codex CLI Bridge",
   "version": "1.0.0",
   "description": "Optional ChatGPT Plus bridge for adaptive routing to Sol and Astra through Codex CLI.",

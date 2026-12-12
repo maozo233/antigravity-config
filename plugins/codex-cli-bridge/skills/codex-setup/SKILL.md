@@ -1,11 +1,11 @@
 ---
 name: codex-setup
-description: Install, authenticate, and verify OpenAI Codex CLI with a ChatGPT Plus subscription on macOS or Windows for the codex-plus-bridge plugin.
+description: Install, authenticate, and verify OpenAI Codex CLI with a ChatGPT Plus subscription on macOS or Windows for the codex-cli-bridge plugin.
 ---
 
 # Codex CLI Setup (ChatGPT Plus Subscription)
 
-Use this skill when the user wants to set up, authenticate, or troubleshoot the local `codex` CLI for the `codex-plus-bridge` plugin.
+Use this skill when the user wants to set up, authenticate, or troubleshoot the local `codex` CLI for the `codex-cli-bridge` plugin.
 
 ## 1. Check Prerequisites
 Run a quick check to verify Node.js / npm and whether `codex` is already installed:
