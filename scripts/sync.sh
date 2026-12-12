@@ -102,6 +102,22 @@ else
   echo "[INFO] CodeGraph already wired (or skipped)."
 fi
 
+# Ensure .codegraph/ is ignored globally by Git
+GLOBAL_IGNORE="$(git config --global core.excludesfile || true)"
+if [ -z "$GLOBAL_IGNORE" ]; then
+  GLOBAL_IGNORE="$HOME/.gitignore_global"
+  git config --global core.excludesfile "$GLOBAL_IGNORE"
+else
+  case "$GLOBAL_IGNORE" in
+    "~/"*) GLOBAL_IGNORE="$HOME/${GLOBAL_IGNORE#\~/}" ;;
+  esac
+fi
+touch "$GLOBAL_IGNORE"
+if ! grep -Fxq ".codegraph/" "$GLOBAL_IGNORE" 2>/dev/null; then
+  printf "\n.codegraph/\n" >> "$GLOBAL_IGNORE"
+  echo "[OK] Added .codegraph/ -> $GLOBAL_IGNORE"
+fi
+
 # 7. Optional: install or update the ChatGPT Plus (Codex) subagent plugin.
 #    Always asks (install AND update) unless --with-codex / --skip-codex is given.
 #    Non-interactive runs without a flag skip it and leave any existing copy untouched.

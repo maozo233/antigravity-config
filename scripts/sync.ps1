@@ -106,6 +106,21 @@ if ($ShouldInstallCodegraph) {
     Write-Host "[INFO] CodeGraph already wired (or skipped)."
 }
 
+# Ensure .codegraph/ is ignored globally by Git
+$GlobalIgnore = (git config --global core.excludesfile)
+if (-not $GlobalIgnore) {
+    $GlobalIgnore = Join-Path $HOME ".gitignore_global"
+    git config --global core.excludesfile ($GlobalIgnore -replace '\\', '/')
+} else {
+    $GlobalIgnore = $GlobalIgnore -replace '^~', $HOME
+}
+if (-not (Test-Path $GlobalIgnore)) { New-Item -ItemType File -Force -Path $GlobalIgnore | Out-Null }
+$IgnoreLines = Get-Content $GlobalIgnore -ErrorAction SilentlyContinue
+if ($IgnoreLines -notcontains ".codegraph/") {
+    Add-Content -Path $GlobalIgnore -Value ".codegraph/"
+    Write-Host "[OK] Added .codegraph/ -> $GlobalIgnore"
+}
+
 # 7. Optional: install or update the ChatGPT Plus (Codex) subagent plugin.
 #    Always asks (install AND update) unless -WithCodex / -SkipCodex is given.
 #    Non-interactive runs without a flag skip it and leave any existing copy untouched.
