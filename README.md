@@ -8,7 +8,7 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS).
 
 1. **`GEMINI.md`** (`~/.gemini/GEMINI.md`):
    - `HANDOFF.md` auto-read / incremental merge & `AGENTS.md` promotion reminder rules
-   - Adaptive multi-model parallel scheduling & fallback rules
+   - Adaptive routing for interchangeable Gemini and Claude primary models
    - Output language conventions
 2. **`agents/`** (`~/.gemini/config/agents/`):
    - `fast-runner.md` (`flash`)
@@ -23,10 +23,10 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS).
    - `settings.json` & `custom.css` (sanitized UI/feature preferences, no credentials)
    - Automatic installation of [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools) when not yet installed
 5. **`plugins/codex-plus-bridge/`** *(optional, opt-in)* (`~/.gemini/config/plugins/codex-plus-bridge/`):
-   - Bridges a local **ChatGPT Plus** subscription (`@openai/codex` CLI mode) into Antigravity via a lightweight `codex-worker` (`flash_lite`) subagent
+   - Bridges a local **ChatGPT Plus** subscription (`@openai/codex` CLI mode) into Antigravity via a lightweight `codex-worker` (`flash`) subagent
    - Ships with `"disabled": true`: a fresh install starts disabled; once enabled in Antigravity Customizations, that state is preserved across updates
    - Every sync asks before installing **or updating** it (`--with-codex` / `-WithCodex`, or the interactive `[y/N]` prompt); non-interactive runs without a flag leave it untouched
-   - When enabled, routes non-UI logic, test writing, root-cause debugging, and cross-model review to `codex-worker` (~35%–40% quota share) with automatic failover to the Gemini pool
+   - When enabled, adds GPT-6.2 Sol and GPT-6.3 Astra at medium reasoning as optional delegates. When Plus capacity is constrained, pending GPT work falls back to Gemini while the selected primary keeps coordinating.
 
 ## Quick Setup on a New Machine
 

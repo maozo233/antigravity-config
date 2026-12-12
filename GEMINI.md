@@ -11,27 +11,14 @@
 - **低噪音约束：** 日常修 Bug、微调样式或未定型的探索性讨论，严禁触发此询问。
 
 
-# 自适应多模型并行与限流兜底规则
+# Adaptive Model Routing
 
-0. **规则优先级**：启用 `codex-plus-bridge` 插件时，非 UI 复杂逻辑实现、非 UI 测试编写、非 UI 根因排查与跨模型代码审查按插件 `AGENTS.md` 路由至 `codex-worker`；插件未启用或 `codex-worker` 已熔断时，按本节规则在 Antigravity 池内分工。
-1. **自动并发拆解（明确复杂度边界）**：当需求涉及 2 个及以上低耦合的**非 UI/非视觉**文件/模块，或同时包含“代码修改 + 测试验证”时，无需等待手动输入 `/swarm`，主代理应主动按文件边界拆分为独立子任务，并在同一轮次中并行调用多个 `fast-runner` 同步执行。`fast-runner` 仅承接边界清晰、方案明确的机械性非视觉改动，以及运行测试/构建/lint；**所有 UI 页面、组件结构、样式/CSS、动效及视觉设计类修改（即使跨多个文件），以及 UI 相关测试（组件测试、E2E、视觉回归）的编写，均由主代理直接完成以保证整体视觉一致性**；高复杂度核心算法、并发状态机或棘手类型推导优先交 `codex-worker`（若可用），否则由主代理直接编写；`core-architect` 输出的细化清单中，机械性步骤交 `fast-runner`，复杂逻辑步骤交 `codex-worker` 或主代理。
-   - **写测试与跑测试分离**：编写非 UI 测试归 `codex-worker`（不可用时归主代理），运行测试一律归 `fast-runner`。
-   - **Codex 产出验收闭环**：`codex-worker` 完成实现后，必须先由 `fast-runner` 运行相关测试/构建，再由主代理审阅 diff 后方可视为完成。
-2. **禁止主线程跑重型命令**：主代理禁止直接运行全量测试套件、构建命令或阅读超过 200 行的终端日志，一律静默委派给 `fast-runner` 处理并只接收精简摘要（不超过 25 行）。
-3. **随主模型自适应分工（严控触发门槛）**：
-   - 仅在涉及跨 3 个以上文件的复杂重构或陌生模块架构设计时，先派发 `core-architect` 出方案；
-   - 仅在核心逻辑变更、并发/状态机修改或上线前安全核验时执行只读审查：优先 `codex-worker`（跨模型）；不可用时，主模型为 Claude 改派 `gemini-fallback`（跨模型），主模型为 Gemini 改派 `gemini-fallback`（独立上下文复核），`code-auditor` 作为最后兜底；
-   - 日常小改（3 个文件以内、简单修 Bug 或样式微调）严禁派发上述两个 `inherit` 子代理，避免重复读文件浪费主模型配额。
-4. **大上下文分流与限流兜底（随主模型区分）**：
-   - **主模型为 Claude**：需要对大规模代码库进行重度只读扫描以节省配额时，或 `inherit` 子代理遇到 `429` 限流/配额耗尽时，主动改派 `gemini-fallback`（Gemini Pro/Neon 池）接管调研或审查任务。
-   - **主模型为 Gemini**：大上下文只读扫描由主代理直接完成或派 `gemini-fallback`。
-5. **`codex-worker` 不可用时的代码分工（插件未启用、未安装或熔断 `CODEX_QUOTA_EXCEEDED` / `CODEX_NOT_INSTALLED` / `CODEX_NOT_LOGGED_IN`，不论主模型）**：原本路由给 `codex-worker` 的代码任务全部回归 Antigravity 池对应模型，严禁因缺少 `codex-worker` 而降级给 `fast-runner`：
-   - **非 UI 复杂逻辑实现、核心算法、状态机与非 UI 测试编写** → 主代理直接完成（主模型为 Gemini 时即由 Neon 承担）；
-   - **非 UI 根因排查** → 主代理主导，需要大范围只读检索时派 `gemini-fallback` 辅助；
-   - **核心变更审查** → `gemini-fallback`（Pro，独立上下文），`code-auditor` 作为最后兜底；
-   - **机械性改动与测试/构建/lint 运行** → `fast-runner`（Flash/Hydrogen）；
-   - **跨 3 个以上文件的架构方案** → `core-architect`。
+Gemini and Claude are interchangeable primary models. Respect the user's selection. The active primary owns coordination, decisions, and final acceptance. Keep work with the primary when it relies on conversation context, needs a consistent design or implementation, or is cheaper to finish directly.
 
+- Assess each task using context size and dependency, input modalities, reasoning and tool needs, risk, and how clearly the work can be separated. Consider actual model availability, subscription capacity, latency, and handoff cost. Use Google AI Ultra 5× and ChatGPT Plus as capacity context. Route by task characteristics without fixed project mappings, file-count thresholds, or quota shares.
+- Use inherited agents when separate planning or review adds value. Consider the actual implementer's model when selecting an independent reviewer. Gemini Pro is available for context-heavy or multimodal read-only work and independent review, including from Claude sessions. Use Flash for bounded, low-judgment execution when it can meet the acceptance criteria. Invoke only agents with the tools and permissions the task requires.
+- If the optional Codex bridge is enabled, its routing rules add Sol and Astra as candidates. If Plus capacity is constrained or rate-limited, route pending Codex work to Gemini. Choose Pro for work requiring advanced reasoning and Flash when bounded execution is sufficient. In a Claude session, keep Claude as coordinator. If write-capable Pro is required, use the current Gemini primary or define a scoped Pro subagent with `define_subagent` when supported. Keep `gemini-fallback` read-only. If no suitable Gemini executor is available, report the limitation and continue with the active primary within its permissions when possible.
+- Parallelize only independent work with disjoint write scopes. Run dependent checks after changes land. Verify work on the resulting state before final acceptance. On failure, reassess the cause, inspect any partial changes, and pass only the required context when rerouting.
 
 # 语言输出规范
 
