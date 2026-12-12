@@ -10,6 +10,7 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS).
    - `HANDOFF.md` auto-read / incremental merge & `AGENTS.md` promotion reminder rules
    - Adaptive routing for interchangeable Gemini and Claude primary models
    - Output language conventions
+   - CodeGraph (`codegraph_explore`) usage rules
 2. **`agents/`** (`~/.gemini/config/agents/`):
    - `fast-runner.md` (`flash`)
    - `core-architect.md` (`inherit`)
@@ -27,6 +28,8 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS).
    - Ships with `"disabled": true`: a fresh install starts disabled; once enabled in Antigravity Customizations, that state is preserved across updates
    - Every sync asks before installing **or updating** it (`--with-codex` / `-WithCodex`, or the interactive `[y/N]` prompt); non-interactive runs without a flag leave it untouched
    - When enabled, adds GPT-6.2 Sol and GPT-6.3 Astra at medium reasoning as optional delegates. When Plus capacity is constrained, pending GPT work falls back to Gemini while the selected primary keeps coordinating.
+6. **CodeGraph MCP** *(via [tokless](https://github.com/HoangP8/tokless), `codegraph` only)*:
+   - Automatically installs `tokless` + `@colbymchenry/codegraph` and wires `codegraph_explore` (`mcp_config.json` + `hooks.json`) when not yet configured, without enabling `rtk`, `headroom`, `projectmem`, or extra rule blocks.
 
 ## Quick Setup on a New Machine
 
@@ -55,5 +58,7 @@ sh ./scripts/sync.sh
 **Optional flags:**
 - Force reinstall/update Agy Powertools: `-InstallPowertools` (Windows) / `--install-powertools` (macOS/Linux)
 - Skip Agy Powertools installation: `-SkipPowertools` (Windows) / `--skip-powertools` (macOS/Linux)
+- Force reinstall/update CodeGraph (`tokless`): `-InstallCodegraph` (Windows) / `--install-codegraph` (macOS/Linux)
+- Skip CodeGraph installation: `-SkipCodegraph` (Windows) / `--skip-codegraph` (macOS/Linux)
 - Install or update optional ChatGPT Plus (Codex) plugin without prompting: `-WithCodex` (Windows) / `--with-codex` (macOS/Linux)
 - Skip optional ChatGPT Plus (Codex) plugin: `-SkipCodex` (Windows) / `--skip-codex` (macOS/Linux)

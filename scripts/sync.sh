@@ -3,17 +3,21 @@ set -eu
 
 INSTALL_POWERTOOLS=0
 SKIP_POWERTOOLS=0
+INSTALL_CODEGRAPH=0
+SKIP_CODEGRAPH=0
 WITH_CODEX=0
 SKIP_CODEX=0
 for arg in "$@"; do
   case "$arg" in
     --install-powertools) INSTALL_POWERTOOLS=1 ;;
     --skip-powertools) SKIP_POWERTOOLS=1 ;;
+    --install-codegraph) INSTALL_CODEGRAPH=1 ;;
+    --skip-codegraph) SKIP_CODEGRAPH=1 ;;
     --with-codex) WITH_CODEX=1 ;;
     --skip-codex) SKIP_CODEX=1 ;;
     *)
       echo "Unknown option: $arg" >&2
-      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools] [--with-codex | --skip-codex]" >&2
+      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools] [--install-codegraph | --skip-codegraph] [--with-codex | --skip-codex]" >&2
       exit 1
       ;;
   esac
@@ -77,7 +81,28 @@ for cfg in settings.json custom.css; do
   fi
 done
 
-# 6. Optional: install or update the ChatGPT Plus (Codex) subagent plugin.
+# 6. Install/wire CodeGraph via tokless if missing (or forced), then re-sync clean GEMINI.md
+MCP_CONFIG_PATH="$CONFIG_DIR/mcp_config.json"
+CODEGRAPH_WIRED=0
+if [ -f "$MCP_CONFIG_PATH" ] && grep -q '"codegraph"' "$MCP_CONFIG_PATH" 2>/dev/null; then
+  CODEGRAPH_WIRED=1
+fi
+if [ "$SKIP_CODEGRAPH" -eq 0 ] && { [ "$INSTALL_CODEGRAPH" -eq 1 ] || [ "$CODEGRAPH_WIRED" -eq 0 ]; }; then
+  if ! command -v tokless >/dev/null 2>&1; then
+    echo "[INFO] Installing tokless CLI ..."
+    CI=1 curl -fsSL https://raw.githubusercontent.com/HoangP8/tokless/main/scripts/install.sh | bash
+    export PATH="$HOME/.local/bin:$PATH"
+  fi
+  echo "[INFO] Wiring CodeGraph for Antigravity via tokless ..."
+  tokless --agents antigravity --tools codegraph --no-autostart --no-project
+  # Re-apply repo GEMINI.md to strip any extra default blocks (e.g. Principles) appended by tokless
+  cp -f "$REPO_ROOT/GEMINI.md" "$GEMINI_DIR/GEMINI.md"
+  echo "[OK] Wired CodeGraph and restored clean GEMINI.md"
+else
+  echo "[INFO] CodeGraph already wired (or skipped)."
+fi
+
+# 7. Optional: install or update the ChatGPT Plus (Codex) subagent plugin.
 #    Always asks (install AND update) unless --with-codex / --skip-codex is given.
 #    Non-interactive runs without a flag skip it and leave any existing copy untouched.
 #    plugin.json ships with "disabled": true, so a fresh install starts disabled; once the

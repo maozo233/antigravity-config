@@ -1,6 +1,8 @@
 param(
     [switch]$InstallPowertools,
     [switch]$SkipPowertools,
+    [switch]$InstallCodegraph,
+    [switch]$SkipCodegraph,
     [switch]$WithCodex,
     [switch]$SkipCodex
 )
@@ -74,7 +76,37 @@ foreach ($file in @("settings.json", "custom.css")) {
     }
 }
 
-# 6. Optional: install or update the ChatGPT Plus (Codex) subagent plugin.
+# 6. Install/wire CodeGraph via tokless if missing (or forced), then re-sync clean GEMINI.md
+$McpConfigPath = Join-Path $ConfigDir "mcp_config.json"
+$CodegraphWired = (Test-Path $McpConfigPath) -and ((Get-Content -Raw $McpConfigPath) -match '"codegraph"')
+$ShouldInstallCodegraph = (-not $SkipCodegraph) -and ($InstallCodegraph -or (-not $CodegraphWired))
+if ($ShouldInstallCodegraph) {
+    $ToklessExe = Join-Path $env:LOCALAPPDATA "Programs\tokless\tokless.exe"
+    if (-not (Test-Path $ToklessExe)) {
+        $cmd = Get-Command tokless -ErrorAction SilentlyContinue
+        if ($cmd) { $ToklessExe = $cmd.Source }
+    }
+    if (-not (Test-Path $ToklessExe)) {
+        Write-Host "[INFO] Installing tokless CLI ..."
+        $prevCI = $env:CI
+        try {
+            $env:CI = "1"
+            Invoke-RestMethod https://raw.githubusercontent.com/HoangP8/tokless/main/scripts/install.ps1 | Invoke-Expression
+        } finally {
+            if ($null -eq $prevCI) { Remove-Item Env:CI -ErrorAction SilentlyContinue } else { $env:CI = $prevCI }
+        }
+        $ToklessExe = Join-Path $env:LOCALAPPDATA "Programs\tokless\tokless.exe"
+    }
+    Write-Host "[INFO] Wiring CodeGraph for Antigravity via tokless ..."
+    & $ToklessExe --agents antigravity --tools codegraph --no-autostart --no-project
+    # Re-apply repo GEMINI.md to strip any extra default blocks (e.g. Principles) appended by tokless
+    Copy-Item -Force (Join-Path $RepoRoot "GEMINI.md") (Join-Path $GeminiDir "GEMINI.md")
+    Write-Host "[OK] Wired CodeGraph and restored clean GEMINI.md"
+} else {
+    Write-Host "[INFO] CodeGraph already wired (or skipped)."
+}
+
+# 7. Optional: install or update the ChatGPT Plus (Codex) subagent plugin.
 #    Always asks (install AND update) unless -WithCodex / -SkipCodex is given.
 #    Non-interactive runs without a flag skip it and leave any existing copy untouched.
 #    plugin.json ships with "disabled": true, so a fresh install starts disabled; once the
