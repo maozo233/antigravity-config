@@ -24,3 +24,26 @@ Gemini and Claude are interchangeable primary models. Respect the user's selecti
 
 - **对话与汇报**：统一使用简体中文回复，保留必要的英文技术与设计术语。
 - **代码与界面交付**：所有源代码注释、变量命名、Git 提交信息、技术文档以及前端 UI 默认文案/占位符，一律使用地道、克制的英文输出（除非明确指定输出中文界面）。
+
+## Code Index (codegraph)
+
+Tool `codegraph_explore` gives source, call path, and blast radius in one call.
+
+### Rules
+
+- `.codegraph/` index exists: use CodeGraph first.
+  - Use for: how X works, flows, architecture, callers, blast radius, symbols.
+  - Trust results — no re-read/re-grep. Stale banner? Read only listed files.
+  - Result spilled? Search only needed symbol; never read whole spill.
+  - Configs/docs/.env/non-indexed: use normal tools.
+- No `.codegraph/`: run `git ls-files | wc -l`.
+  - ≤5 files or no git: use normal tools.
+  - Otherwise: run `tokless index` once.
+    - Ready: use CodeGraph.
+    - Fails/CLI missing: use normal tools; do not retry.
+
+### Examples
+
+- `codegraph_explore("how does auth middleware validate a JWT")`
+- `codegraph_explore("flow from HTTP request to DB query")`
+- `codegraph_explore("OrderService.createOrder callers and blast radius")`
