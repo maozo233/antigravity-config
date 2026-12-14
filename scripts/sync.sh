@@ -3,6 +3,7 @@ set -eu
 
 INSTALL_POWERTOOLS=0
 SKIP_POWERTOOLS=0
+SYNC_POWERTOOLS_CONFIG=0
 INSTALL_CODEGRAPH=0
 SKIP_CODEGRAPH=0
 WITH_CODEX=0
@@ -11,13 +12,14 @@ for arg in "$@"; do
   case "$arg" in
     --install-powertools) INSTALL_POWERTOOLS=1 ;;
     --skip-powertools) SKIP_POWERTOOLS=1 ;;
+    --sync-powertools-config) SYNC_POWERTOOLS_CONFIG=1 ;;
     --install-codegraph) INSTALL_CODEGRAPH=1 ;;
     --skip-codegraph) SKIP_CODEGRAPH=1 ;;
     --with-codex) WITH_CODEX=1 ;;
     --skip-codex) SKIP_CODEX=1 ;;
     *)
       echo "Unknown option: $arg" >&2
-      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools] [--install-codegraph | --skip-codegraph] [--with-codex | --skip-codex]" >&2
+      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools] [--sync-powertools-config] [--install-codegraph | --skip-codegraph] [--with-codex | --skip-codex]" >&2
       exit 1
       ;;
   esac
@@ -73,11 +75,15 @@ else
   echo "[INFO] Agy Powertools already installed (or skipped)."
 fi
 
-# 5. Sync Agy Powertools settings & custom.css
+# 5. Seed Agy Powertools settings & custom.css on first install only (preserve local edits unless forced)
 for cfg in settings.json custom.css; do
   if [ -f "$REPO_ROOT/powertools/$cfg" ]; then
-    cp -f "$REPO_ROOT/powertools/$cfg" "$POWERTOOLS_DATA_DIR/$cfg"
-    echo "[OK] Synced Powertools config -> $POWERTOOLS_DATA_DIR/$cfg"
+    if [ "$SYNC_POWERTOOLS_CONFIG" -eq 1 ] || [ ! -f "$POWERTOOLS_DATA_DIR/$cfg" ]; then
+      cp -f "$REPO_ROOT/powertools/$cfg" "$POWERTOOLS_DATA_DIR/$cfg"
+      echo "[OK] Synced Powertools config -> $POWERTOOLS_DATA_DIR/$cfg"
+    else
+      echo "[INFO] Kept existing Powertools config unchanged: $POWERTOOLS_DATA_DIR/$cfg (pass --sync-powertools-config to overwrite)"
+    fi
   fi
 done
 

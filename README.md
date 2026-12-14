@@ -22,7 +22,7 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS).
    - `skills/github-readme/` — GitHub README, About/Topics, bilingual Release Notes, Conventional Commits, and reusable `.github/ISSUE_TEMPLATE/` YAML templates (`references/`)
    - `skills/sync-config/` — Global `/sync-config` skill for bidirectional sync (`pull`, `push`, `status`) via `scripts/sync.*` and `scripts/export.*`
 4. **`powertools/`** (`~/.gemini/antigravity/plugin_data/agy-powertools/`):
-   - `settings.json` & `custom.css` (sanitized UI/feature preferences, no credentials)
+   - `settings.json` & `custom.css` (sanitized UI/feature preferences, no credentials; seeded only on first install so local edits are preserved unless `--sync-powertools-config` / `-SyncPowertoolsConfig` is passed)
    - Automatic installation of [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools) when not yet installed
 5. **`plugins/codex-cli-bridge/`** *(optional, opt-in)* (`~/.gemini/config/plugins/codex-cli-bridge/`):
    - Bridges a local **ChatGPT Plus** subscription (`@openai/codex` CLI mode) into Antigravity via a lightweight `codex-worker` (`flash`) subagent
@@ -59,6 +59,7 @@ sh ./scripts/sync.sh
 **Optional flags:**
 - Force reinstall/update Agy Powertools: `-InstallPowertools` (Windows) / `--install-powertools` (macOS/Linux)
 - Skip Agy Powertools installation: `-SkipPowertools` (Windows) / `--skip-powertools` (macOS/Linux)
+- Force overwrite local Powertools `settings.json` & `custom.css`: `-SyncPowertoolsConfig` (Windows) / `--sync-powertools-config` (macOS/Linux)
 - Force reinstall/update CodeGraph (`tokless`): `-InstallCodegraph` (Windows) / `--install-codegraph` (macOS/Linux)
 - Skip CodeGraph installation: `-SkipCodegraph` (Windows) / `--skip-codegraph` (macOS/Linux)
 - Install or update optional ChatGPT Plus (Codex) plugin without prompting: `-WithCodex` (Windows) / `--with-codex` (macOS/Linux)

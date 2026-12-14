@@ -1,6 +1,7 @@
 param(
     [switch]$InstallPowertools,
     [switch]$SkipPowertools,
+    [switch]$SyncPowertoolsConfig,
     [switch]$InstallCodegraph,
     [switch]$SkipCodegraph,
     [switch]$WithCodex,
@@ -66,13 +67,18 @@ if ($ShouldInstallPowertools) {
     Write-Host "[INFO] Agy Powertools already installed (or skipped)."
 }
 
-# 5. Sync Agy Powertools settings & custom.css
+# 5. Seed Agy Powertools settings & custom.css on first install only (preserve local edits unless forced)
 $PowertoolsSrcDir = Join-Path $RepoRoot "powertools"
 foreach ($file in @("settings.json", "custom.css")) {
     $src = Join-Path $PowertoolsSrcDir $file
+    $dst = Join-Path $PowertoolsDataDir $file
     if (Test-Path $src) {
-        Copy-Item -Force $src (Join-Path $PowertoolsDataDir $file)
-        Write-Host "[OK] Synced Powertools config -> $PowertoolsDataDir\$file"
+        if ($SyncPowertoolsConfig -or (-not (Test-Path $dst))) {
+            Copy-Item -Force $src $dst
+            Write-Host "[OK] Synced Powertools config -> $dst"
+        } else {
+            Write-Host "[INFO] Kept existing Powertools config unchanged: $dst (pass -SyncPowertoolsConfig to overwrite)"
+        }
     }
 }
 
