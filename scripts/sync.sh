@@ -124,7 +124,7 @@ if ! grep -Fxq ".codegraph/" "$GLOBAL_IGNORE" 2>/dev/null; then
   echo "[OK] Added .codegraph/ -> $GLOBAL_IGNORE"
 fi
 
-# 7. Optional: install or update the ChatGPT Plus (Codex) subagent plugin.
+# 7. Optional: install or update the ChatGPT Pro (Codex) subagent plugin.
 #    Always asks (install AND update) unless --with-codex / --skip-codex is given.
 #    Non-interactive runs without a flag skip it and leave any existing copy untouched.
 #    plugin.json ships with "disabled": true, so a fresh install starts disabled; once the
@@ -144,7 +144,7 @@ if [ -d "$CODEX_SRC_DIR" ] && [ "$SKIP_CODEX" -eq 0 ]; then
   if [ "$WITH_CODEX" -eq 1 ]; then
     MOUNT_CODEX=1
   elif [ -t 0 ]; then
-    printf "%s optional ChatGPT Plus (codex-cli-bridge) plugin? [y/N]: " "$CODEX_ACTION"
+    printf "%s optional ChatGPT Pro (codex-cli-bridge) plugin? [y/N]: " "$CODEX_ACTION"
     read -r REPLY || REPLY=""
     case "$REPLY" in
       y|Y|yes|YES) MOUNT_CODEX=1 ;;

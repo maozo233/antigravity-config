@@ -4,7 +4,7 @@ When the user asks to configure or sync Antigravity from this repository (e.g., 
 
 1. Detect the operating system (`Windows` vs `macOS`/`Linux`).
 2. If not already cloned locally, clone this repository to a local directory (or run `git pull` if already cloned).
-3. Before running the sync script, **always** ask the user one quick confirmation question about the optional **ChatGPT Plus (`codex-cli-bridge`)** plugin, even when it is already installed. Never pass `--with-codex` / `-WithCodex` without an explicit yes in the current conversation:
+3. Before running the sync script, **always** ask the user one quick confirmation question about the optional **ChatGPT Pro (`codex-cli-bridge`)** plugin, even when it is already installed. Never pass `--with-codex` / `-WithCodex` without an explicit yes in the current conversation:
    - Not installed (`~/.gemini/config/plugins/codex-cli-bridge/plugin.json` missing): ask whether to **install** it (it starts disabled).
    - Already installed: ask whether to **update** it (its current enabled/disabled state is preserved).
    - Default when unanswered: skip (`--skip-codex` / `-SkipCodex`).

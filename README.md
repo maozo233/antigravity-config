@@ -25,10 +25,10 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS).
    - `settings.json` & `custom.css` (sanitized UI/feature preferences, no credentials; seeded only on first install so local edits are preserved unless `--sync-powertools-config` / `-SyncPowertoolsConfig` is passed)
    - Automatic installation of [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools) when not yet installed
 5. **`plugins/codex-cli-bridge/`** *(optional, opt-in)* (`~/.gemini/config/plugins/codex-cli-bridge/`):
-   - Bridges a local **ChatGPT Plus** subscription (`@openai/codex` CLI mode) into Antigravity via a lightweight `codex-worker` (`flash`) subagent
+   - Bridges a local **ChatGPT Pro** subscription (`@openai/codex` CLI mode) into Antigravity via a lightweight `codex-worker` (`flash`) subagent
    - Ships with `"disabled": true`: a fresh install starts disabled; once enabled in Antigravity Customizations, that state is preserved across updates
    - Every sync asks before installing **or updating** it (`--with-codex` / `-WithCodex`, or the interactive `[y/N]` prompt); non-interactive runs without a flag leave it untouched
-   - When enabled, adds GPT-6.2 Sol and GPT-6.3 Astra at medium reasoning as optional delegates. When Plus capacity is constrained, pending GPT work falls back to Gemini while the selected primary keeps coordinating.
+   - When enabled, adds GPT-6.2 Sol and GPT-6.3 Astra (`medium` by default, `high` when justified) as high-capacity delegates. When Pro capacity is constrained, pending GPT work falls back to Gemini while the selected primary keeps coordinating.
 6. **CodeGraph MCP** *(via [tokless](https://github.com/HoangP8/tokless), `codegraph` only)*:
    - Automatically installs `tokless` + `@colbymchenry/codegraph` and wires `codegraph_explore` (`mcp_config.json` + `hooks.json`) when not yet configured, without enabling `rtk`, `headroom`, `projectmem`, or extra rule blocks.
 
@@ -62,5 +62,5 @@ sh ./scripts/sync.sh
 - Force overwrite local Powertools `settings.json` & `custom.css`: `-SyncPowertoolsConfig` (Windows) / `--sync-powertools-config` (macOS/Linux)
 - Force reinstall/update CodeGraph (`tokless`): `-InstallCodegraph` (Windows) / `--install-codegraph` (macOS/Linux)
 - Skip CodeGraph installation: `-SkipCodegraph` (Windows) / `--skip-codegraph` (macOS/Linux)
-- Install or update optional ChatGPT Plus (Codex) plugin without prompting: `-WithCodex` (Windows) / `--with-codex` (macOS/Linux)
-- Skip optional ChatGPT Plus (Codex) plugin: `-SkipCodex` (Windows) / `--skip-codex` (macOS/Linux)
+- Install or update optional ChatGPT Pro (Codex) plugin without prompting: `-WithCodex` (Windows) / `--with-codex` (macOS/Linux)
+- Skip optional ChatGPT Pro (Codex) plugin: `-SkipCodex` (Windows) / `--skip-codex` (macOS/Linux)
