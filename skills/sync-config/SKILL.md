@@ -24,8 +24,8 @@ description: >-
    - 若用户本轮已明确说明要更新/包含或跳过 `codex-cli-bridge`，直接沿用其选择；
    - 否则先询问一句是否一并安装/更新 `codex-cli-bridge`（默认跳过）。
 3. **执行跨平台同步脚本**：
-   - **Windows**：`powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/sync.ps1`（按确认结果附加 `-WithCodex` 或 `-SkipCodex`）
-   - **macOS / Linux**：`sh ./scripts/sync.sh`（按确认结果附加 `--with-codex` 或 `--skip-codex`）
+   - **Windows**：`powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/sync.ps1`（按确认结果附加 `-WithCodex` 或 `-SkipCodex`；若用户指定切换订阅档位，附加 `-CodexProfile pro` 或 `-CodexProfile plus`，默认 `pro`）
+   - **macOS / Linux**：`sh ./scripts/sync.sh`（按确认结果附加 `--with-codex` 或 `--skip-codex`；若用户指定切换订阅档位，附加 `--codex-profile pro` 或 `--codex-profile plus`，默认 `pro`）
 4. **收尾汇报**：
    - 不强制退出当前 Antigravity 客户端。
    - 简洁列出本次拉取的提交与同步的项目，提醒新开对话生效。
