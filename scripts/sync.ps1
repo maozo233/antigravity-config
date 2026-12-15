@@ -49,6 +49,22 @@ Get-ChildItem -Path (Join-Path $RepoRoot "skills") -Directory | ForEach-Object {
     Write-Host "[OK] Synced skill -> $TargetSkillDir"
 }
 
+# 3b. Mirror cross-tool skills (save, load, github-readme) into ~/.codex/skills if Codex is installed
+$CodexHomeDir = Join-Path $HOME ".codex"
+if (Test-Path $CodexHomeDir) {
+    $CodexSkillsDir = Join-Path $CodexHomeDir "skills"
+    New-Item -ItemType Directory -Force -Path $CodexSkillsDir | Out-Null
+    foreach ($skillName in @("save", "load", "github-readme")) {
+        $srcSkill = Join-Path $RepoRoot "skills\$skillName"
+        if (Test-Path $srcSkill) {
+            $dstSkill = Join-Path $CodexSkillsDir $skillName
+            New-Item -ItemType Directory -Force -Path $dstSkill | Out-Null
+            Copy-Item -Recurse -Force (Join-Path $srcSkill "*") $dstSkill
+            Write-Host "[OK] Mirrored Codex skill -> $dstSkill"
+        }
+    }
+}
+
 # 4. Install/update Agy Powertools automatically if missing (or forced)
 $ShouldInstallPowertools = (-not $SkipPowertools) -and ($InstallPowertools -or (-not (Test-Path (Join-Path $PowertoolsPluginDir "plugin.json"))))
 if ($ShouldInstallPowertools) {
