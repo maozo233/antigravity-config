@@ -77,6 +77,20 @@ for skill_dir in "$REPO_ROOT/skills"/*; do
   echo "[OK] Synced skill -> $SKILLS_DIR/$skill_name"
 done
 
+# 3b. Mirror cross-tool skills (save, load, github-readme) into ~/.codex/skills if Codex is installed
+CODEX_HOME_DIR="$HOME/.codex"
+if [ -d "$CODEX_HOME_DIR" ]; then
+  CODEX_SKILLS_DIR="$CODEX_HOME_DIR/skills"
+  mkdir -p "$CODEX_SKILLS_DIR"
+  for skill_name in save load github-readme; do
+    if [ -d "$REPO_ROOT/skills/$skill_name" ]; then
+      mkdir -p "$CODEX_SKILLS_DIR/$skill_name"
+      cp -R "$REPO_ROOT/skills/$skill_name/." "$CODEX_SKILLS_DIR/$skill_name/"
+      echo "[OK] Mirrored Codex skill -> $CODEX_SKILLS_DIR/$skill_name"
+    fi
+  done
+fi
+
 # 4. Install/update Agy Powertools automatically if missing (or forced)
 if [ "$SKIP_POWERTOOLS" -eq 0 ] && { [ "$INSTALL_POWERTOOLS" -eq 1 ] || [ ! -f "$POWERTOOLS_PLUGIN_DIR/plugin.json" ]; }; then
   TEMP_DIR="$(mktemp -d)"

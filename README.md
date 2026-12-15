@@ -16,7 +16,7 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS).
    - `core-architect.md` (`inherit`)
    - `code-auditor.md` (`inherit`)
    - `gemini-fallback.md` (`pro`)
-3. **`skills/`** (`~/.gemini/config/skills/`):
+3. **`skills/`** (`~/.gemini/config/skills/`, with `save`, `load`, and `github-readme` also mirrored to `~/.codex/skills/` when Codex is installed):
    - `skills/save/` — Global `/save` skill: section-scoped `HANDOFF.md` merge plus on-demand proposals for `AGENTS.md` (writes only after user confirmation)
    - `skills/load/` — Global `/load` skill: read `AGENTS.md` + `HANDOFF.md` and reconcile them with live Git state when starting a new conversation (read-only)
    - `skills/github-readme/` — GitHub README, About/Topics, bilingual Release Notes, Conventional Commits, and reusable `.github/ISSUE_TEMPLATE/` YAML templates (`references/`)
