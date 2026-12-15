@@ -127,7 +127,7 @@ if ($IgnoreLines -notcontains ".codegraph/") {
     Write-Host "[OK] Added .codegraph/ -> $GlobalIgnore"
 }
 
-# 7. Optional: install or update the ChatGPT Plus (Codex) subagent plugin.
+# 7. Optional: install or update the ChatGPT Pro (Codex) subagent plugin.
 #    Always asks (install AND update) unless -WithCodex / -SkipCodex is given.
 #    Non-interactive runs without a flag skip it and leave any existing copy untouched.
 #    plugin.json ships with "disabled": true, so a fresh install starts disabled; once the
@@ -144,7 +144,7 @@ if ((Test-Path $CodexSrcDir) -and (-not $SkipCodex)) {
     if ($WithCodex) {
         $MountCodex = $true
     } elseif ([Environment]::UserInteractive -and (-not [Console]::IsInputRedirected)) {
-        $Reply = Read-Host "$CodexAction optional ChatGPT Plus (codex-cli-bridge) plugin? [y/N]"
+        $Reply = Read-Host "$CodexAction optional ChatGPT Pro (codex-cli-bridge) plugin? [y/N]"
         if ($Reply -match '^(y|yes)$') {
             $MountCodex = $true
         }

@@ -1,9 +1,9 @@
 ---
 name: codex-setup
-description: Install, authenticate, and verify OpenAI Codex CLI with a ChatGPT Plus subscription on macOS or Windows for the codex-cli-bridge plugin.
+description: Install, authenticate, and verify OpenAI Codex CLI with a ChatGPT Pro subscription on macOS or Windows for the codex-cli-bridge plugin.
 ---
 
-# Codex CLI Setup (ChatGPT Plus Subscription)
+# Codex CLI Setup (ChatGPT Pro Subscription)
 
 Use this skill when the user wants to set up, authenticate, or troubleshoot the local `codex` CLI for the `codex-cli-bridge` plugin.
 
@@ -19,7 +19,7 @@ npm install -g @openai/codex
 ```
 (On macOS with Homebrew, `brew install --cask codex` is also supported.)
 
-## 3. Authenticate with ChatGPT Plus
+## 3. Authenticate with ChatGPT Pro
 Have the user run the interactive OAuth login in their terminal:
 ```bash
 codex login
@@ -30,7 +30,7 @@ codex login status
 ```
 
 ## 4. Prevent Accidental API Key Billing
-Remind the user that if `OPENAI_API_KEY` is exported in their shell profile, Codex CLI may use pay-as-you-go API billing instead of their ChatGPT Plus quota. The `codex-worker` subagent unsets `OPENAI_API_KEY` automatically per invocation, and users can also verify manually with:
+Remind the user that if `OPENAI_API_KEY` is exported in their shell profile, Codex CLI may use pay-as-you-go API billing instead of their ChatGPT Pro quota. The `codex-worker` subagent unsets `OPENAI_API_KEY` automatically per invocation, and users can also verify manually with:
 - macOS / Linux: `env -u OPENAI_API_KEY codex login status`
 - Windows (PowerShell): `$env:OPENAI_API_KEY=""; codex login status`
 
