@@ -8,8 +8,9 @@ INSTALL_CODEGRAPH=0
 SKIP_CODEGRAPH=0
 WITH_CODEX=0
 SKIP_CODEX=0
-for arg in "$@"; do
-  case "$arg" in
+CODEX_PROFILE="pro"
+while [ "$#" -gt 0 ]; do
+  case "$1" in
     --install-powertools) INSTALL_POWERTOOLS=1 ;;
     --skip-powertools) SKIP_POWERTOOLS=1 ;;
     --sync-powertools-config) SYNC_POWERTOOLS_CONFIG=1 ;;
@@ -17,13 +18,26 @@ for arg in "$@"; do
     --skip-codegraph) SKIP_CODEGRAPH=1 ;;
     --with-codex) WITH_CODEX=1 ;;
     --skip-codex) SKIP_CODEX=1 ;;
+    --codex-profile=*) CODEX_PROFILE="${1#*=}" ;;
+    --codex-profile)
+      shift
+      CODEX_PROFILE="${1:-}"
+      ;;
     *)
-      echo "Unknown option: $arg" >&2
-      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools] [--sync-powertools-config] [--install-codegraph | --skip-codegraph] [--with-codex | --skip-codex]" >&2
+      echo "Unknown option: $1" >&2
+      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools] [--sync-powertools-config] [--install-codegraph | --skip-codegraph] [--with-codex | --skip-codex] [--codex-profile pro|plus]" >&2
       exit 1
       ;;
   esac
+  shift
 done
+case "$CODEX_PROFILE" in
+  pro|plus) ;;
+  *)
+    echo "Invalid --codex-profile: $CODEX_PROFILE (expected 'pro' or 'plus')" >&2
+    exit 1
+    ;;
+esac
 
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 REPO_ROOT="$(dirname -- "$SCRIPT_DIR")"
@@ -158,6 +172,10 @@ if [ -d "$CODEX_SRC_DIR" ] && [ "$SKIP_CODEX" -eq 0 ]; then
     fi
     mkdir -p "$CODEX_DST_DIR"
     cp -R "$CODEX_SRC_DIR/." "$CODEX_DST_DIR/"
+    if [ -f "$CODEX_SRC_DIR/profiles/$CODEX_PROFILE.md" ]; then
+      cp -f "$CODEX_SRC_DIR/profiles/$CODEX_PROFILE.md" "$CODEX_DST_DIR/rules/AGENTS.md"
+      echo "[OK] Applied Codex profile: $CODEX_PROFILE -> $CODEX_DST_DIR/rules/AGENTS.md"
+    fi
     if [ "$CODEX_INSTALLED" -eq 1 ]; then
       echo "[OK] Updated codex-cli-bridge -> $CODEX_DST_DIR (existing enabled/disabled state is preserved)"
     else

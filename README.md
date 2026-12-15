@@ -28,7 +28,7 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS).
    - Bridges a local **ChatGPT Pro** subscription (`@openai/codex` CLI mode) into Antigravity via a lightweight `codex-worker` (`flash`) subagent
    - Ships with `"disabled": true`: a fresh install starts disabled; once enabled in Antigravity Customizations, that state is preserved across updates
    - Every sync asks before installing **or updating** it (`--with-codex` / `-WithCodex`, or the interactive `[y/N]` prompt); non-interactive runs without a flag leave it untouched
-   - When enabled, aggressively delegates most non-trivial engineering, debugging, and review tasks to `codex-worker` (defaulting to `gpt-6.3-astra` at `medium`, escalating to `high` when justified; `gpt-6.2-sol` for lighter edits). When Pro capacity is constrained, pending GPT work falls back to Gemini while the selected primary keeps coordinating.
+   - Bundles two switchable routing profiles under `profiles/` (`pro` default: aggressive delegation using `gpt-6.3-astra` at `medium` across standard tasks and `high` when justified; `plus`: conservative delegation favoring `gpt-6.2-sol` at `medium`). When Codex capacity is constrained, pending GPT work falls back to Gemini while the selected primary keeps coordinating.
 6. **CodeGraph MCP** *(via [tokless](https://github.com/HoangP8/tokless), `codegraph` only)*:
    - Automatically installs `tokless` + `@colbymchenry/codegraph` and wires `codegraph_explore` (`mcp_config.json` + `hooks.json`) when not yet configured, without enabling `rtk`, `headroom`, `projectmem`, or extra rule blocks.
 
@@ -63,4 +63,5 @@ sh ./scripts/sync.sh
 - Force reinstall/update CodeGraph (`tokless`): `-InstallCodegraph` (Windows) / `--install-codegraph` (macOS/Linux)
 - Skip CodeGraph installation: `-SkipCodegraph` (Windows) / `--skip-codegraph` (macOS/Linux)
 - Install or update optional ChatGPT Pro (Codex) plugin without prompting: `-WithCodex` (Windows) / `--with-codex` (macOS/Linux)
+- Select Codex routing profile (`pro` default, or `plus`): `-CodexProfile pro|plus` (Windows) / `--codex-profile pro|plus` (macOS/Linux)
 - Skip optional ChatGPT Pro (Codex) plugin: `-SkipCodex` (Windows) / `--skip-codex` (macOS/Linux)

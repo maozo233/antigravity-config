@@ -5,7 +5,9 @@ param(
     [switch]$InstallCodegraph,
     [switch]$SkipCodegraph,
     [switch]$WithCodex,
-    [switch]$SkipCodex
+    [switch]$SkipCodex,
+    [ValidateSet("pro", "plus")]
+    [string]$CodexProfile = "pro"
 )
 
 $ErrorActionPreference = "Stop"
@@ -157,6 +159,11 @@ if ((Test-Path $CodexSrcDir) -and (-not $SkipCodex)) {
         }
         New-Item -ItemType Directory -Force -Path $CodexDstDir | Out-Null
         Copy-Item -Recurse -Force (Join-Path $CodexSrcDir "*") $CodexDstDir
+        $ProfileSrc = Join-Path $CodexSrcDir "profiles\$CodexProfile.md"
+        if (Test-Path $ProfileSrc) {
+            Copy-Item -Force $ProfileSrc (Join-Path $CodexDstDir "rules\AGENTS.md")
+            Write-Host "[OK] Applied Codex profile: $CodexProfile -> $CodexDstDir\rules\AGENTS.md"
+        }
         if ($CodexInstalled) {
             Write-Host "[OK] Updated codex-cli-bridge -> $CodexDstDir (existing enabled/disabled state is preserved)"
         } else {
