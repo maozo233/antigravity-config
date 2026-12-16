@@ -1,6 +1,6 @@
 # Antigravity Global Config
 
-Personal cross-device configuration for Google Antigravity (Windows & macOS), shared publicly as-is for personal reuse and reference. Issues are disabled—fork this repository if you want to customize it or push your own changes (`/sync-config pull` works read-only; `push` requires write access to your own fork).
+Personal cross-device configuration for Google Antigravity (Windows & macOS), shared publicly as-is for personal reuse and reference. Issues are disabled—fork this repository if you want to customize it.
 
 > **For AI Agents (Auto-Sync):** If the user asks you to configure or sync Antigravity from this repo (e.g., *"根据这个 git 库配置 antigravity"*), read [AGENTS.md](./AGENTS.md) and execute `./scripts/sync.ps1` (Windows) or `sh ./scripts/sync.sh` (macOS/Linux). Do not force-quit the running client.
 
@@ -20,7 +20,7 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS), sh
    - `skills/save/` — Global `/save` skill: section-scoped `HANDOFF.md` merge plus on-demand proposals for `AGENTS.md` (writes only after user confirmation)
    - `skills/load/` — Global `/load` skill: read `AGENTS.md` + `HANDOFF.md` and reconcile them with live Git state when starting a new conversation (read-only)
    - `skills/github-readme/` — GitHub README, About/Topics, bilingual Release Notes, Conventional Commits, and reusable `.github/ISSUE_TEMPLATE/` YAML templates (`references/`)
-   - `skills/sync-config/` — Global `/sync-config` skill for bidirectional sync (`pull`, `push`, `status`) via `scripts/sync.*` and `scripts/export.*`
+   - `skills/sync-config/` — Global `/sync-config` skill for pulling updates (`pull`) and checking local/remote diff (`status`) via `scripts/sync.*`
 4. **`powertools/`** (`~/.gemini/antigravity/plugin_data/agy-powertools/`):
    - `settings.json` & `custom.css` (sanitized UI/feature preferences, no credentials; seeded only on first install so local edits are preserved unless `--sync-powertools-config` / `-SyncPowertoolsConfig` is passed)
    - Automatic installation of [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools) when not yet installed
