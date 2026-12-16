@@ -6,6 +6,7 @@ SKIP_POWERTOOLS=0
 SYNC_POWERTOOLS_CONFIG=0
 INSTALL_CODEGRAPH=0
 SKIP_CODEGRAPH=0
+WITH_GITHUB_README=0
 WITH_CODEX=0
 SKIP_CODEX=0
 CODEX_PROFILE="pro"
@@ -16,6 +17,7 @@ while [ "$#" -gt 0 ]; do
     --sync-powertools-config) SYNC_POWERTOOLS_CONFIG=1 ;;
     --install-codegraph) INSTALL_CODEGRAPH=1 ;;
     --skip-codegraph) SKIP_CODEGRAPH=1 ;;
+    --with-github-readme) WITH_GITHUB_README=1 ;;
     --with-codex) WITH_CODEX=1 ;;
     --skip-codex) SKIP_CODEX=1 ;;
     --codex-profile=*) CODEX_PROFILE="${1#*=}" ;;
@@ -25,7 +27,7 @@ while [ "$#" -gt 0 ]; do
       ;;
     *)
       echo "Unknown option: $1" >&2
-      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools] [--sync-powertools-config] [--install-codegraph | --skip-codegraph] [--with-codex | --skip-codex] [--codex-profile pro|plus]" >&2
+      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools] [--sync-powertools-config] [--install-codegraph | --skip-codegraph] [--with-github-readme] [--with-codex | --skip-codex] [--codex-profile pro|plus]" >&2
       exit 1
       ;;
   esac
@@ -68,21 +70,29 @@ for agent_file in "$REPO_ROOT/agents"/*.md; do
   echo "[OK] Synced agent -> $AGENTS_DIR/$base"
 done
 
-# 3. Sync all global skills (recursively, including references/)
+# 3. Sync global skills (github-readme is opt-in via --with-github-readme)
 for skill_dir in "$REPO_ROOT/skills"/*; do
   [ -d "$skill_dir" ] || continue
   skill_name="$(basename "$skill_dir")"
+  if [ "$skill_name" = "github-readme" ] && [ "$WITH_GITHUB_README" -eq 0 ]; then
+    echo "[INFO] Skipped optional skill: github-readme (pass --with-github-readme to install/update)"
+    continue
+  fi
   mkdir -p "$SKILLS_DIR/$skill_name"
   cp -R "$skill_dir/." "$SKILLS_DIR/$skill_name/"
   echo "[OK] Synced skill -> $SKILLS_DIR/$skill_name"
 done
 
-# 3b. Mirror cross-tool skills (save, load, github-readme) into ~/.codex/skills if Codex is installed
+# 3b. Mirror cross-tool skills into ~/.codex/skills if Codex is installed
 CODEX_HOME_DIR="$HOME/.codex"
 if [ -d "$CODEX_HOME_DIR" ]; then
   CODEX_SKILLS_DIR="$CODEX_HOME_DIR/skills"
   mkdir -p "$CODEX_SKILLS_DIR"
-  for skill_name in save load github-readme; do
+  MIRROR_LIST="save load"
+  if [ "$WITH_GITHUB_README" -eq 1 ]; then
+    MIRROR_LIST="$MIRROR_LIST github-readme"
+  fi
+  for skill_name in $MIRROR_LIST; do
     if [ -d "$REPO_ROOT/skills/$skill_name" ]; then
       mkdir -p "$CODEX_SKILLS_DIR/$skill_name"
       cp -R "$REPO_ROOT/skills/$skill_name/." "$CODEX_SKILLS_DIR/$skill_name/"

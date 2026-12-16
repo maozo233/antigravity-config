@@ -16,11 +16,11 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS), sh
    - `core-architect.md` (`inherit`)
    - `code-auditor.md` (`inherit`)
    - `gemini-fallback.md` (`pro`)
-3. **`skills/`** (`~/.gemini/config/skills/`, with `save`, `load`, and `github-readme` also mirrored to `~/.codex/skills/` when Codex is installed):
+3. **`skills/`** (`~/.gemini/config/skills/`, with `save` and `load` also mirrored to `~/.codex/skills/` when Codex is installed):
    - `skills/save/` — Global `/save` skill: section-scoped `HANDOFF.md` merge plus on-demand proposals for `AGENTS.md` (writes only after user confirmation)
    - `skills/load/` — Global `/load` skill: read `AGENTS.md` + `HANDOFF.md` and reconcile them with live Git state when starting a new conversation (read-only)
-   - `skills/github-readme/` — GitHub README, About/Topics, bilingual Release Notes, Conventional Commits, and reusable `.github/ISSUE_TEMPLATE/` YAML templates (`references/`)
    - `skills/sync-config/` — Global `/sync-config` skill for pulling updates (`pull`) and checking local/remote diff (`status`) via `scripts/sync.*`
+   - `skills/github-readme/` *(optional, opt-in via `-WithGithubReadme` / `--with-github-readme`)* — Personal GitHub README, About/Topics, bilingual Release Notes, Conventional Commits, and `.github/ISSUE_TEMPLATE/` templates (`references/`)
 4. **`powertools/`** (`~/.gemini/antigravity/plugin_data/agy-powertools/`):
    - `settings.json` & `custom.css` (sanitized UI/feature preferences, no credentials; seeded only on first install so local edits are preserved unless `--sync-powertools-config` / `-SyncPowertoolsConfig` is passed)
    - Automatic installation of [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools) when not yet installed
@@ -62,6 +62,7 @@ sh ./scripts/sync.sh
 - Force overwrite local Powertools `settings.json` & `custom.css`: `-SyncPowertoolsConfig` (Windows) / `--sync-powertools-config` (macOS/Linux)
 - Force reinstall/update CodeGraph (`tokless`): `-InstallCodegraph` (Windows) / `--install-codegraph` (macOS/Linux)
 - Skip CodeGraph installation: `-SkipCodegraph` (Windows) / `--skip-codegraph` (macOS/Linux)
+- Include optional personal `github-readme` skill: `-WithGithubReadme` (Windows) / `--with-github-readme` (macOS/Linux)
 - Install or update optional ChatGPT Pro (Codex) plugin without prompting: `-WithCodex` (Windows) / `--with-codex` (macOS/Linux)
 - Select Codex routing profile (`pro` default, or `plus`): `-CodexProfile pro|plus` (Windows) / `--codex-profile pro|plus` (macOS/Linux)
 - Skip optional ChatGPT Pro (Codex) plugin: `-SkipCodex` (Windows) / `--skip-codex` (macOS/Linux)

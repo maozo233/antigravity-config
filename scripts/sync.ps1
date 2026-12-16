@@ -4,6 +4,7 @@ param(
     [switch]$SyncPowertoolsConfig,
     [switch]$InstallCodegraph,
     [switch]$SkipCodegraph,
+    [switch]$WithGithubReadme,
     [switch]$WithCodex,
     [switch]$SkipCodex,
     [ValidateSet("pro", "plus")]
@@ -41,20 +42,26 @@ Get-ChildItem -Path (Join-Path $RepoRoot "agents") -Filter "*.md" | ForEach-Obje
     Write-Host "[OK] Synced agent -> $AgentsDir\$($_.Name)"
 }
 
-# 3. Sync all global skills (recursively, including references/)
+# 3. Sync global skills (github-readme is opt-in via -WithGithubReadme)
 Get-ChildItem -Path (Join-Path $RepoRoot "skills") -Directory | ForEach-Object {
+    if ($_.Name -eq "github-readme" -and (-not $WithGithubReadme)) {
+        Write-Host "[INFO] Skipped optional skill: github-readme (pass -WithGithubReadme to install/update)"
+        return
+    }
     $TargetSkillDir = Join-Path $SkillsDir $_.Name
     New-Item -ItemType Directory -Force -Path $TargetSkillDir | Out-Null
     Copy-Item -Recurse -Force (Join-Path $_.FullName "*") $TargetSkillDir
     Write-Host "[OK] Synced skill -> $TargetSkillDir"
 }
 
-# 3b. Mirror cross-tool skills (save, load, github-readme) into ~/.codex/skills if Codex is installed
+# 3b. Mirror cross-tool skills into ~/.codex/skills if Codex is installed
 $CodexHomeDir = Join-Path $HOME ".codex"
 if (Test-Path $CodexHomeDir) {
     $CodexSkillsDir = Join-Path $CodexHomeDir "skills"
     New-Item -ItemType Directory -Force -Path $CodexSkillsDir | Out-Null
-    foreach ($skillName in @("save", "load", "github-readme")) {
+    $CodexMirrorSkills = @("save", "load")
+    if ($WithGithubReadme) { $CodexMirrorSkills += "github-readme" }
+    foreach ($skillName in $CodexMirrorSkills) {
         $srcSkill = Join-Path $RepoRoot "skills\$skillName"
         if (Test-Path $srcSkill) {
             $dstSkill = Join-Path $CodexSkillsDir $skillName
