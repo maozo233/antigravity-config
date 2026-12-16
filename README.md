@@ -1,6 +1,6 @@
 # Antigravity Global Config
 
-Personal cross-device configuration for Google Antigravity (Windows & macOS).
+Personal cross-device configuration for Google Antigravity (Windows & macOS), shared publicly as-is for personal reuse and reference. Issues are disabled—fork this repository if you want to customize it or push your own changes (`/sync-config pull` works read-only; `push` requires write access to your own fork).
 
 > **For AI Agents (Auto-Sync):** If the user asks you to configure or sync Antigravity from this repo (e.g., *"根据这个 git 库配置 antigravity"*), read [AGENTS.md](./AGENTS.md) and execute `./scripts/sync.ps1` (Windows) or `sh ./scripts/sync.sh` (macOS/Linux). Do not force-quit the running client.
 
