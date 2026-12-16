@@ -2,3 +2,8 @@
 Thumbs.db
 *.bak
 *.tmp
+
+# Local maintainer-only push tooling (kept out of public repo)
+scripts/export.ps1
+scripts/export.sh
+skills/push-config/
