@@ -1,6 +1,6 @@
 ---
 name: fast-runner
-description: 始终使用 Gemini Flash/Hydrogen 并行修改独立模块、运行单测/构建并压缩报错日志。
+description: 使用 Gemini Helium / Flash 层并行修改独立模块、运行单测/构建并压缩报错日志。
 model: flash
 subagent: true
 permissionMode: acceptEdits
