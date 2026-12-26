@@ -2,7 +2,7 @@
   "name": "codex-cli-bridge",
   "displayName": "Codex CLI Bridge",
   "version": "1.0.0",
-  "description": "Optional ChatGPT Pro bridge for adaptive routing to Sol and Astra through Codex CLI.",
+  "description": "Optional ChatGPT Pro/Plus bridge for adaptive routing to gpt-6.3-astra through Codex CLI.",
   "disabled": true,
   "suggestedPrompts": [
     "Use Codex for a bounded task if delegation would improve the result",

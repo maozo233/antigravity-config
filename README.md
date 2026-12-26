@@ -25,7 +25,7 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS), sh
    - Ships with `"disabled": true`: a fresh install starts disabled; once enabled in Antigravity Customizations, that state is preserved across updates
    - Bundles three switchable routing profiles under `profiles/`:
      - `pro` *(default)*: Aggressive delegation using `gpt-6.3-astra` (`medium` default, `high` for tough bugs/audits/tradeoffs)
-     - `plus`: Selective delegation using `gpt-6.2-sol` (`medium`) and `gpt-6.3-astra` (`medium`)
+     - `plus`: Selective delegation using `gpt-6.3-astra` (`low` for routine bounded work, `medium` for complex work & reviews; no auto-escalation to `high`)
      - `none`: On-demand only (invokes `codex-worker` only when explicitly requested by the user)
    - Supports per-turn overrides in chat (e.g., `"这轮用 6.3 high"`, `"把 codex 切到 plus"`) and falls back to the native pool on rate limits
 5. **CodeGraph MCP** *(via [tokless](https://github.com/HoangP8/tokless), `codegraph` only)*:
