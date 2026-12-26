@@ -2,6 +2,8 @@
 Thumbs.db
 *.bak
 *.tmp
+__pycache__/
+*.pyc
 
 # Local maintainer-only push tooling (kept out of public repo)
 scripts/export.ps1
