@@ -9,13 +9,14 @@ An optional, cross-platform (macOS + Windows) Antigravity plugin that bridges yo
 - **Gemini fallback**: Pending GPT work returns to Gemini when Pro capacity is constrained or rate-limited. Availability of Sol and Astra depends on the signed-in account and CLI version.
 
 ## Subscription Profiles (`profiles/`)
-Two routing profiles are bundled under `profiles/` (only the active one is installed into `rules/AGENTS.md` so they never conflict):
-- **`pro`** *(default)*: Aggressive delegation to `codex-worker`; uses `gpt-6.3-astra` (`medium` for all standard tasks including lighter bounded edits, escalating to `high` for tough bugs/audits/tradeoffs).
-- **`plus`**: Conservative delegation suited for ChatGPT Plus limits; uses `gpt-6.2-sol` (`medium`) for bounded work and `gpt-6.3-astra` (`medium`) for uncertain/complex work.
+Three routing profiles are bundled under `profiles/` (only the active one is installed into `rules/AGENTS.md` so they never conflict):
+- **`pro`** *(default)*: Aggressive delegation to `codex-worker`; uses `gpt-6.3-astra` (`medium` for all standard tasks, escalating to `high` for tough bugs/audits/tradeoffs, with `low`/`xhigh` supported on explicit user instruction).
+- **`plus`**: Selective delegation suited for ChatGPT Plus limits; uses `gpt-6.2-sol` (`medium`) for bounded work and `gpt-6.3-astra` (`medium`) for uncertain/complex work without auto-escalating to `high`.
+- **`none`**: On-demand only; never delegates proactively—invokes `codex-worker` only when explicitly requested by the user in the current turn.
 
-Switch profiles anytime:
-- Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/sync.ps1 -WithCodex -CodexProfile pro` (or `plus`)
-- macOS/Linux: `sh ./scripts/sync.sh --with-codex --codex-profile pro` (or `plus`)
+Switch profiles anytime (or override per turn directly in chat, e.g., `"这轮用 6.3 high"` / `"把 codex 切到 plus"`):
+- Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/sync.ps1 -WithCodex -CodexProfile pro` (or `plus` / `none`)
+- macOS/Linux: `sh ./scripts/sync.sh --with-codex --codex-profile pro` (or `plus` / `none`)
 
 ## Quick Setup
 1. Install Codex CLI:

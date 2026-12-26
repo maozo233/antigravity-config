@@ -4,10 +4,12 @@ param(
     [switch]$SyncPowertoolsConfig,
     [switch]$InstallCodegraph,
     [switch]$SkipCodegraph,
+    [switch]$UpdateKeleUpstream,
+    [switch]$SkipKeleUpstream,
     [switch]$WithGithubReadme,
     [switch]$WithCodex,
     [switch]$SkipCodex,
-    [ValidateSet("pro", "plus")]
+    [ValidateSet("none", "plus", "pro")]
     [string]$CodexProfile = "pro"
 )
 
@@ -27,8 +29,16 @@ New-Item -ItemType Directory -Force -Path $GeminiDir, $AgentsDir, $SkillsDir, $P
 Copy-Item -Force (Join-Path $RepoRoot "GEMINI.md") (Join-Path $GeminiDir "GEMINI.md")
 Write-Host "[OK] Synced GEMINI.md -> $GeminiDir\GEMINI.md"
 
-# 2. Sync global subagents & remove deprecated agent files
-$LegacyAgents = @("pro-planner.md", "claude-auditor.md", "high-auditor.md")
+# 2. Remove deprecated global subagents (replaced by built-ins + codex-worker)
+$LegacyAgents = @(
+    "pro-planner.md",
+    "claude-auditor.md",
+    "high-auditor.md",
+    "fast-runner.md",
+    "core-architect.md",
+    "code-auditor.md",
+    "gemini-fallback.md"
+)
 foreach ($legacy in $LegacyAgents) {
     $legacyPath = Join-Path $AgentsDir $legacy
     if (Test-Path $legacyPath) {
@@ -37,9 +47,12 @@ foreach ($legacy in $LegacyAgents) {
     }
 }
 
-Get-ChildItem -Path (Join-Path $RepoRoot "agents") -Filter "*.md" | ForEach-Object {
-    Copy-Item -Force $_.FullName (Join-Path $AgentsDir $_.Name)
-    Write-Host "[OK] Synced agent -> $AgentsDir\$($_.Name)"
+$RepoAgentsDir = Join-Path $RepoRoot "agents"
+if (Test-Path $RepoAgentsDir) {
+    Get-ChildItem -Path $RepoAgentsDir -Filter "*.md" | ForEach-Object {
+        Copy-Item -Force $_.FullName (Join-Path $AgentsDir $_.Name)
+        Write-Host "[OK] Synced agent -> $AgentsDir\$($_.Name)"
+    }
 }
 
 # 3. Sync global skills (github-readme is opt-in via -WithGithubReadme)
@@ -70,6 +83,39 @@ if (Test-Path $CodexHomeDir) {
             Write-Host "[OK] Mirrored Codex skill -> $dstSkill"
         }
     }
+}
+
+# 3c. Install or update kele's 8 curated upstream skills (mattpocock + pstack) if missing or forced
+$KeleUpstreamScript = Join-Path $RepoRoot "skills\kele\scripts\sync_upstream.py"
+$KeleUpstreamNames = @(
+    "grill-with-docs",
+    "improve-codebase-architecture",
+    "poteto-mode",
+    "architect",
+    "interrogate",
+    "create-verification-skill",
+    "maintain-verification-skill",
+    "tdd"
+)
+$KeleUpstreamReady = (Test-Path (Join-Path $SkillsDir "poteto-mode\SKILL.md")) -and (Test-Path (Join-Path $SkillsDir "grill-with-docs\SKILL.md"))
+if ((Test-Path $KeleUpstreamScript) -and (-not $SkipKeleUpstream) -and ($UpdateKeleUpstream -or (-not $KeleUpstreamReady))) {
+    $KeleAction = if ($UpdateKeleUpstream) { "update" } else { "install" }
+    Write-Host "[INFO] Running kele upstream skills $KeleAction (mattpocock + pstack) ..."
+    $pyCmd = if (Get-Command python3 -ErrorAction SilentlyContinue) { "python3" } else { "python" }
+    & $pyCmd $KeleUpstreamScript $KeleAction
+    # Mirror into Antigravity's global ~/.gemini/config/skills/ directory
+    $AgentsSkillsRoot = Join-Path $HOME ".agents\skills"
+    foreach ($upName in $KeleUpstreamNames) {
+        $srcUp = Join-Path $AgentsSkillsRoot $upName
+        if (Test-Path $srcUp) {
+            $dstUp = Join-Path $SkillsDir $upName
+            New-Item -ItemType Directory -Force -Path $dstUp | Out-Null
+            Copy-Item -Recurse -Force (Join-Path $srcUp "*") $dstUp
+            Write-Host "[OK] Synced upstream skill -> $dstUp"
+        }
+    }
+} else {
+    Write-Host "[INFO] Kele upstream skills already installed (or skipped; pass -UpdateKeleUpstream to refresh)."
 }
 
 # 4. Install/update Agy Powertools automatically if missing (or forced)

@@ -6,6 +6,8 @@ SKIP_POWERTOOLS=0
 SYNC_POWERTOOLS_CONFIG=0
 INSTALL_CODEGRAPH=0
 SKIP_CODEGRAPH=0
+UPDATE_KELE_UPSTREAM=0
+SKIP_KELE_UPSTREAM=0
 WITH_GITHUB_README=0
 WITH_CODEX=0
 SKIP_CODEX=0
@@ -17,6 +19,8 @@ while [ "$#" -gt 0 ]; do
     --sync-powertools-config) SYNC_POWERTOOLS_CONFIG=1 ;;
     --install-codegraph) INSTALL_CODEGRAPH=1 ;;
     --skip-codegraph) SKIP_CODEGRAPH=1 ;;
+    --update-kele-upstream) UPDATE_KELE_UPSTREAM=1 ;;
+    --skip-kele-upstream) SKIP_KELE_UPSTREAM=1 ;;
     --with-github-readme) WITH_GITHUB_README=1 ;;
     --with-codex) WITH_CODEX=1 ;;
     --skip-codex) SKIP_CODEX=1 ;;
@@ -27,16 +31,16 @@ while [ "$#" -gt 0 ]; do
       ;;
     *)
       echo "Unknown option: $1" >&2
-      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools] [--sync-powertools-config] [--install-codegraph | --skip-codegraph] [--with-github-readme] [--with-codex | --skip-codex] [--codex-profile pro|plus]" >&2
+      echo "Usage: sh ./scripts/sync.sh [--install-powertools | --skip-powertools] [--sync-powertools-config] [--install-codegraph | --skip-codegraph] [--update-kele-upstream | --skip-kele-upstream] [--with-github-readme] [--with-codex | --skip-codex] [--codex-profile none|plus|pro]" >&2
       exit 1
       ;;
   esac
   shift
 done
 case "$CODEX_PROFILE" in
-  pro|plus) ;;
+  none|plus|pro) ;;
   *)
-    echo "Invalid --codex-profile: $CODEX_PROFILE (expected 'pro' or 'plus')" >&2
+    echo "Invalid --codex-profile: $CODEX_PROFILE (expected 'none', 'plus', or 'pro')" >&2
     exit 1
     ;;
 esac
@@ -56,19 +60,22 @@ mkdir -p "$GEMINI_DIR" "$AGENTS_DIR" "$SKILLS_DIR" "$POWERTOOLS_DATA_DIR"
 cp -f "$REPO_ROOT/GEMINI.md" "$GEMINI_DIR/GEMINI.md"
 echo "[OK] Synced GEMINI.md -> $GEMINI_DIR/GEMINI.md"
 
-# 2. Sync global subagents & remove deprecated agent files
-for legacy in pro-planner.md claude-auditor.md high-auditor.md; do
+# 2. Remove deprecated global subagents (replaced by built-ins + codex-worker)
+for legacy in pro-planner.md claude-auditor.md high-auditor.md fast-runner.md core-architect.md code-auditor.md gemini-fallback.md; do
   if [ -f "$AGENTS_DIR/$legacy" ]; then
     rm -f "$AGENTS_DIR/$legacy"
     echo "[CLEAN] Removed legacy agent: $legacy"
   fi
 done
 
-for agent_file in "$REPO_ROOT/agents"/*.md; do
-  base="$(basename "$agent_file")"
-  cp -f "$agent_file" "$AGENTS_DIR/$base"
-  echo "[OK] Synced agent -> $AGENTS_DIR/$base"
-done
+if [ -d "$REPO_ROOT/agents" ]; then
+  for agent_file in "$REPO_ROOT/agents"/*.md; do
+    [ -f "$agent_file" ] || continue
+    base="$(basename "$agent_file")"
+    cp -f "$agent_file" "$AGENTS_DIR/$base"
+    echo "[OK] Synced agent -> $AGENTS_DIR/$base"
+  done
+fi
 
 # 3. Sync global skills (github-readme is opt-in via --with-github-readme)
 for skill_dir in "$REPO_ROOT/skills"/*; do
@@ -99,6 +106,34 @@ if [ -d "$CODEX_HOME_DIR" ]; then
       echo "[OK] Mirrored Codex skill -> $CODEX_SKILLS_DIR/$skill_name"
     fi
   done
+fi
+
+# 3c. Install or update kele's 8 curated upstream skills (mattpocock + pstack) if missing or forced
+KELE_UPSTREAM_SCRIPT="$REPO_ROOT/skills/kele/scripts/sync_upstream.py"
+KELE_UPSTREAM_READY=0
+if [ -f "$SKILLS_DIR/poteto-mode/SKILL.md" ] && [ -f "$SKILLS_DIR/grill-with-docs/SKILL.md" ]; then
+  KELE_UPSTREAM_READY=1
+fi
+if [ -f "$KELE_UPSTREAM_SCRIPT" ] && [ "$SKIP_KELE_UPSTREAM" -eq 0 ] && { [ "$UPDATE_KELE_UPSTREAM" -eq 1 ] || [ "$KELE_UPSTREAM_READY" -eq 0 ]; }; then
+  KELE_ACTION="install"
+  [ "$UPDATE_KELE_UPSTREAM" -eq 1 ] && KELE_ACTION="update"
+  echo "[INFO] Running kele upstream skills $KELE_ACTION (mattpocock + pstack) ..."
+  if command -v python3 >/dev/null 2>&1; then
+    python3 "$KELE_UPSTREAM_SCRIPT" "$KELE_ACTION"
+  else
+    python "$KELE_UPSTREAM_SCRIPT" "$KELE_ACTION"
+  fi
+  # Mirror into Antigravity's global ~/.gemini/config/skills/ directory
+  AGENTS_SKILLS_ROOT="$HOME/.agents/skills"
+  for up_name in grill-with-docs improve-codebase-architecture poteto-mode architect interrogate create-verification-skill maintain-verification-skill tdd; do
+    if [ -d "$AGENTS_SKILLS_ROOT/$up_name" ]; then
+      mkdir -p "$SKILLS_DIR/$up_name"
+      cp -R "$AGENTS_SKILLS_ROOT/$up_name/." "$SKILLS_DIR/$up_name/"
+      echo "[OK] Synced upstream skill -> $SKILLS_DIR/$up_name"
+    fi
+  done
+else
+  echo "[INFO] Kele upstream skills already installed (or skipped; pass --update-kele-upstream to refresh)."
 fi
 
 # 4. Install/update Agy Powertools automatically if missing (or forced)

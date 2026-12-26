@@ -1,8 +1,10 @@
-# Optional Codex Routing (ChatGPT Plus Profile)
+# Optional Codex Routing (ChatGPT Plus Profile — Selective Delegation)
 
-When the bridge is enabled, consider `codex-worker` alongside the active primary and Gemini specialists under the routing rules in `GEMINI.md`. Delegate when the expected quality, time, or independence gains justify transferring context and consuming Plus capacity.
+When the bridge is enabled under the **`plus`** profile, use `codex-worker` **selectively** alongside the active primary and Antigravity's native subagents (`research`, `self`). Delegate only when expected quality, speed, or cross-model independence clearly justifies consuming ChatGPT Plus quota.
 
-- Choose `gpt-6.2-sol` with `medium` reasoning for bounded work that needs moderate reasoning. Choose `gpt-6.3-astra` with `medium` reasoning when uncertainty, consequential tradeoffs, or iterative environment interaction justify it. Consider the actual input, required tools, and model availability for each task. Preserve the active primary's ownership of the overall result.
-- Give each dispatch the model ID, reasoning effort (`medium`), access mode, workspace and file scope, minimum necessary context, and acceptance criteria. Check the returned status and verify the resulting diff and relevant tests before accepting changes.
-- When a reliable quota signal indicates constrained Plus capacity, or the bridge reports `CODEX_QUOTA_EXCEEDED`, route pending GPT work to Gemini using `GEMINI.md`, even in a Claude session. Stop new Codex dispatches while the constraint persists. Treat an ambiguous 429 as a pool-level limit for the session unless recovery is confirmed.
-- For missing CLI or authentication, use the native pool until the prerequisite is restored. If the requested model or effort is unavailable, reassess the remaining candidates explicitly. Never silently retry on an arbitrary default model or switch to API-key billing.
+- **Model & thinking level**:
+  - Use `gpt-6.2-sol` with `medium` reasoning for bounded implementation or moderate-reasoning engineering tasks.
+  - Use `gpt-6.3-astra` with **`medium`** reasoning for higher-uncertainty tasks, consequential tradeoffs, or independent cross-model reviews. Do **not** auto-escalate to `high` / `xhigh` unless explicitly requested by the user in the current turn.
+- **Per-turn & persistent overrides**: Always honor an explicit per-turn user instruction (e.g., "这轮用 6.3 high", "这轮不用 codex"). If the user asks to switch tier permanently (`none` / `plus` / `pro`), copy `profiles/<tier>.md` into `~/.gemini/config/plugins/codex-cli-bridge/rules/AGENTS.md`.
+- **Dispatch contract**: Give each dispatch the model ID, reasoning effort (`low` / `medium` / `high` / `xhigh`), access mode (`read-only` or `workspace-write`), workspace/file scope, minimum context, and acceptance criteria. Verify the resulting diff and tests before accepting.
+- **Fallback**: On constrained Plus capacity or `CODEX_QUOTA_EXCEEDED` / 429, stop new Codex dispatches and route pending work to the active primary or native Gemini subagents (`GEMINI.md`). Never silently retry on an arbitrary default model or switch to API-key billing.

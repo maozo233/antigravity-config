@@ -7,29 +7,28 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS), sh
 ## Included Configurations
 
 1. **`GEMINI.md`** (`~/.gemini/GEMINI.md`):
-   - `HANDOFF.md` auto-read / incremental merge & `AGENTS.md` promotion reminder rules
-   - Adaptive routing for interchangeable Gemini and Claude primary models
+   - Minimal `HANDOFF.md` short-term session/compact handoff rules (no `AGENTS.md` nagging)
+   - Adaptive model routing with Antigravity mapping for `poteto-mode` / `kele` subagent steps → `codex-worker` & native built-ins
    - Output language conventions
    - CodeGraph (`codegraph_explore`) usage rules
-2. **`agents/`** (`~/.gemini/config/agents/`):
-   - `fast-runner.md` (`flash`)
-   - `core-architect.md` (`inherit`)
-   - `code-auditor.md` (`inherit`)
-   - `gemini-fallback.md` (`pro`)
-3. **`skills/`** (`~/.gemini/config/skills/`, with `save` and `load` also mirrored to `~/.codex/skills/` when Codex is installed):
-   - `skills/save/` — Global `/save` skill: section-scoped `HANDOFF.md` merge plus on-demand proposals for `AGENTS.md` (writes only after user confirmation)
+2. **`skills/`** (`~/.gemini/config/skills/`, with `save` and `load` also mirrored to `~/.codex/skills/` when Codex is installed):
+   - `skills/kele/` & `skills/dune-init/` — Project scaffolding, planning, spec audit, hooks guardrails, and comment cleanup adapted from [kuidream/kele-ai-skills](https://github.com/kuidream/kele-ai-skills) (grokbot prompts stripped, review wired to `codex-worker`), plus automatic installation of its 8 curated upstream skills (`mattpocock` + `pstack`, including `poteto-mode`, `architect`, `tdd`, etc.)
+   - `skills/save/` — Global `/save` skill: ultra-minimal `HANDOFF.md` merge for `/compact` and cross-session handoff
    - `skills/load/` — Global `/load` skill: read `AGENTS.md` + `HANDOFF.md` and reconcile them with live Git state when starting a new conversation (read-only)
    - `skills/sync-config/` — Global `/sync-config` skill for pulling updates (`pull`) and checking local/remote diff (`status`) via `scripts/sync.*`
    - `skills/github-readme/` *(optional, opt-in via `-WithGithubReadme` / `--with-github-readme`)* — Personal GitHub README, About/Topics, bilingual Release Notes, Conventional Commits, and `.github/ISSUE_TEMPLATE/` templates (`references/`)
-4. **`powertools/`** (`~/.gemini/antigravity/plugin_data/agy-powertools/`):
+3. **`powertools/`** (`~/.gemini/antigravity/plugin_data/agy-powertools/`):
    - `settings.json` & `custom.css` (sanitized UI/feature preferences, no credentials; seeded only on first install so local edits are preserved unless `--sync-powertools-config` / `-SyncPowertoolsConfig` is passed)
    - Automatic installation of [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools) when not yet installed
-5. **`plugins/codex-cli-bridge/`** *(optional, opt-in)* (`~/.gemini/config/plugins/codex-cli-bridge/`):
-   - Bridges a local **ChatGPT Pro** subscription (`@openai/codex` CLI mode) into Antigravity via a lightweight `codex-worker` (`flash`) subagent
+4. **`plugins/codex-cli-bridge/`** *(optional, opt-in)* (`~/.gemini/config/plugins/codex-cli-bridge/`):
+   - Bridges a local OpenAI Codex CLI (`@openai/codex`) into Antigravity via `codex-worker` (`flash`), supporting `low` / `medium` / `high` / `xhigh` reasoning efforts
    - Ships with `"disabled": true`: a fresh install starts disabled; once enabled in Antigravity Customizations, that state is preserved across updates
-   - Every sync asks before installing **or updating** it (`--with-codex` / `-WithCodex`, or the interactive `[y/N]` prompt); non-interactive runs without a flag leave it untouched
-   - Bundles two switchable routing profiles under `profiles/` (`pro` default: aggressive delegation using `gpt-6.3-astra` at `medium` across standard tasks and `high` when justified; `plus`: conservative delegation favoring `gpt-6.2-sol` at `medium`). When Codex capacity is constrained, pending GPT work falls back to Gemini while the selected primary keeps coordinating.
-6. **CodeGraph MCP** *(via [tokless](https://github.com/HoangP8/tokless), `codegraph` only)*:
+   - Bundles three switchable routing profiles under `profiles/`:
+     - `pro` *(default)*: Aggressive delegation using `gpt-6.3-astra` (`medium` default, `high` for tough bugs/audits/tradeoffs)
+     - `plus`: Selective delegation using `gpt-6.2-sol` (`medium`) and `gpt-6.3-astra` (`medium`)
+     - `none`: On-demand only (invokes `codex-worker` only when explicitly requested by the user)
+   - Supports per-turn overrides in chat (e.g., `"这轮用 6.3 high"`, `"把 codex 切到 plus"`) and falls back to the native pool on rate limits
+5. **CodeGraph MCP** *(via [tokless](https://github.com/HoangP8/tokless), `codegraph` only)*:
    - Automatically installs `tokless` + `@colbymchenry/codegraph` and wires `codegraph_explore` (`mcp_config.json` + `hooks.json`) when not yet configured, without enabling `rtk`, `headroom`, `projectmem`, or extra rule blocks.
 
 ## Quick Setup on a New Machine
@@ -62,7 +61,17 @@ sh ./scripts/sync.sh
 - Force overwrite local Powertools `settings.json` & `custom.css`: `-SyncPowertoolsConfig` (Windows) / `--sync-powertools-config` (macOS/Linux)
 - Force reinstall/update CodeGraph (`tokless`): `-InstallCodegraph` (Windows) / `--install-codegraph` (macOS/Linux)
 - Skip CodeGraph installation: `-SkipCodegraph` (Windows) / `--skip-codegraph` (macOS/Linux)
+- Force update `kele`'s 8 upstream skills (`mattpocock` + `pstack`): `-UpdateKeleUpstream` (Windows) / `--update-kele-upstream` (macOS/Linux)
+- Skip `kele`'s 8 upstream skills: `-SkipKeleUpstream` (Windows) / `--skip-kele-upstream` (macOS/Linux)
 - Include optional personal `github-readme` skill: `-WithGithubReadme` (Windows) / `--with-github-readme` (macOS/Linux)
-- Install or update optional ChatGPT Pro (Codex) plugin without prompting: `-WithCodex` (Windows) / `--with-codex` (macOS/Linux)
-- Select Codex routing profile (`pro` default, or `plus`): `-CodexProfile pro|plus` (Windows) / `--codex-profile pro|plus` (macOS/Linux)
-- Skip optional ChatGPT Pro (Codex) plugin: `-SkipCodex` (Windows) / `--skip-codex` (macOS/Linux)
+- Install or update optional Codex CLI plugin without prompting: `-WithCodex` (Windows) / `--with-codex` (macOS/Linux)
+- Select Codex routing profile (`pro` default, `plus`, or `none`): `-CodexProfile pro|plus|none` (Windows) / `--codex-profile pro|plus|none` (macOS/Linux)
+- Skip optional Codex CLI plugin: `-SkipCodex` (Windows) / `--skip-codex` (macOS/Linux)
+
+## Updating `kele` From Upstream (Maintainer)
+
+```bash
+python scripts/update-kele.py
+```
+
+Pulls `kuidream/kele-ai-skills` latest `main`, replaces `skills/kele/` and `skills/dune-init/`, automatically strips `grokbot` / `sandbox-prompt.md`, wires `codex-worker` review, and records the upstream commit in `skills/kele/.upstream-rev`.

@@ -1,24 +1,27 @@
-# 全局交接与进度管理规则（HANDOFF）
+# 全局交接规则（极简 HANDOFF）
 
-- **自动读取：** 每次新会话的首轮响应，以及每次执行 `/compact` 压缩后的首轮响应，必须先静默检查当前项目根目录是否存在 `HANDOFF.md`；若存在，优先读取以恢复最新进度、设计规范与限制条件。
-- **节点主动落盘：** 每当完成一个独立功能模块、修复关键 Bug 或结束一轮复杂排查时，无需等待指令，主动更新当前项目根目录下的 `HANDOFF.md`。
-- **局部合并与隔离：** 更新 `HANDOFF.md` 时，必须先读取现有内容，按职能区块（如 `## Design`、`## Dev`、`## General`）自动归类并合并去重（用最新状态替换同事项旧描述），严禁全量覆盖抹除其他并行对话的进度，也严禁无限追加历史日志。未经明确授权，严禁修改 `AGENTS.md`（执行 `/save` 时仅可列出拟沉淀至 `AGENTS.md` 的内容，须经用户确认后方可写入）。
-- **会话恢复：** 用户触发 `/load` 时，按 `load` 技能只读读取 `AGENTS.md` 与 `HANDOFF.md` 并对照 Git 实际状态输出恢复摘要，不得自行开始实施待办。
-- **主动询问更新 `AGENTS.md`：** 保持“未经明确授权严禁直接修改 `AGENTS.md`”的红线不变；但当检测到以下任一条件时，在当前回复末尾使用**加粗字体**附加一句简短询问（例如：“**检测到 [具体变更]，是否需要将其沉淀更新至 `AGENTS.md`？**”）：
-  1. 当前项目根目录缺少 `AGENTS.md`（仅在新会话首轮提醒一次）；
-  2. 本轮对话确立了新的技术栈、目录结构、核心代码/设计规范，或新增了长期生效的硬性禁令（Negative Constraints）；
-  3. 整理 `HANDOFF.md` 时，发现某项阶段性方案已彻底定型，适合移入静态规范。
-- **低噪音约束：** 日常修 Bug、微调样式或未定型的探索性讨论，严禁触发此询问。
+- **自动读取：** 每次新会话或 `/compact` 压缩后的首轮响应，静默检查当前项目根目录是否存在 `HANDOFF.md`；若存在，优先读取以恢复当前阶段进度。
+- **极简定位：** `HANDOFF.md` 仅作为 `/compact` 前后或跨会话的短期进度接力棒，只记录**当前阶段、已做事项与关键文件、下一步待办**，严禁写入长期架构说明、设计规范、技术栈介绍、目录结构或无限追加的历史日志。
+- **局部合并：** 更新 `HANDOFF.md` 时先读取现有内容，按职能区块局部合并去重，不覆盖其他并行对话的进度。
+- **会话恢复：** 用户触发 `/load` 时，按 `load` 技能只读对照 `AGENTS.md`、`HANDOFF.md` 与实时 Git 状态输出恢复摘要，不得自行开始实施待办。
+- **`AGENTS.md` 红线：** 未经用户明确授权（或通过 `/kele` 确认清单），严禁修改项目根目录的 `AGENTS.md`；日常对话不再主动弹窗提醒更新 `AGENTS.md`。
 
 
 # Adaptive Model Routing
 
-Gemini and Claude are interchangeable primary models. Respect the user's selection. The active primary owns coordination, decisions, and final acceptance. Keep work with the primary when it relies on conversation context, needs a consistent design or implementation, or is cheaper to finish directly.
+Gemini and Claude are interchangeable primary models. Respect the user's selection. The active primary owns coordination, UI/visual taste edits, decisions, and final acceptance.
 
-- Assess each task using context size and dependency, input modalities, reasoning and tool needs, risk, and how clearly the work can be separated. Consider actual model availability, subscription capacity, latency, and handoff cost. Use Google AI Ultra 5× and the active ChatGPT subscription tier (configured in `codex-cli-bridge`) as capacity context. Route by task characteristics without fixed project mappings, file-count thresholds, or quota shares.
-- Use inherited agents when separate planning or review adds value. Consider the actual implementer's model when selecting an independent reviewer. Gemini Pro (Neon) is available for context-heavy or multimodal read-only work and independent review, including from Claude sessions. Use Flash / Gemini Helium (`fast-runner`) for parallel bounded implementation, focused routine coding, builds, test runs, and log compression where it can meet the acceptance criteria cleanly. Invoke only agents with the tools and permissions the task requires.
-- If the optional Codex bridge is enabled, follow its active subscription profile (`pro` or `plus` in `codex-cli-bridge`) when delegating work to `codex-worker`. If Codex capacity is constrained or rate-limited, route pending Codex work to Gemini. Choose Pro for work requiring advanced reasoning and Flash when bounded execution is sufficient. In a Claude session, keep Claude as coordinator. If write-capable Pro is required, use the current Gemini primary or define a scoped Pro subagent with `define_subagent` when supported. Keep `gemini-fallback` read-only. If no suitable Gemini executor is available, report the limitation and continue with the active primary within its permissions when possible.
-- Parallelize only independent work with disjoint write scopes. Run dependent checks after changes land. Verify work on the resulting state before final acceptance. On failure, reassess the cause, inspect any partial changes, and pass only the required context when rerouting.
+- Keep work with the primary when it relies heavily on conversation context, involves UI/visual polish, or is trivial to finish directly.
+- Use Antigravity's built-in `research` for read-only codebase sweeps and `self` for isolated same-model subtasks when helpful.
+- **Mapping upstream skill subagents (`poteto-mode` / `kele` / `pstack`) in Antigravity:**
+  - Ignore Cursor-specific tool names (`Task`), Cursor model slugs (`claude-opus-5-5-xhigh-fast`, `claude-fable-5-2-high`, etc.), and `~/.cursor/rules/pstack-models.mdc`.
+  - When a skill/playbook calls for spawning a subagent (`poteto-agent`, implementation/refactoring worker, root-cause debugger, or independent code review), route it via `invoke_subagent`:
+    - If `codex-cli-bridge` is enabled and its active profile (`pro` / `plus` / `none`) permits delegation, dispatch **`codex-worker`**;
+    - For read-only exploration, use built-in **`research`**;
+    - For same-model isolated subtasks, use built-in **`self`**.
+- **Codex bridge & fallback:** Follow the active tier profile (`none` / `plus` / `pro`) in `codex-cli-bridge` (and honor any per-turn user override). If Codex capacity is constrained or rate-limited (`CODEX_QUOTA_EXCEEDED` / 429), stop new Codex dispatches and fall back to the active primary or native Gemini subagents (`research` / `self` / scoped `define_subagent` when supported).
+- Parallelize only independent work with disjoint write scopes. Verify resulting diffs and tests before final acceptance.
+
 
 # 语言输出规范
 
