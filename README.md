@@ -8,11 +8,14 @@ Personal cross-device configuration for Google Antigravity (Windows & macOS), sh
 
 1. **`GEMINI.md`** (`~/.gemini/GEMINI.md`):
    - Minimal `HANDOFF.md` short-term session/compact handoff rules (no `AGENTS.md` nagging)
-   - Adaptive model routing with Antigravity mapping for `poteto-mode` / `kele` subagent steps → `codex-worker` & native built-ins
+   - Adaptive model routing across active primary, `fast-runner`, `gemini-fallback`, and `codex-worker`
    - Output language conventions
    - CodeGraph (`codegraph_explore`) usage rules
-2. **`skills/`** (`~/.gemini/config/skills/`, with `save` and `load` also mirrored to `~/.codex/skills/` when Codex is installed):
-   - `skills/kele/` & `skills/dune-init/` — Project scaffolding, planning, spec audit, hooks guardrails, and comment cleanup adapted from [kuidream/kele-ai-skills](https://github.com/kuidream/kele-ai-skills) (grokbot prompts stripped, review wired to `codex-worker`), plus automatic installation of its 8 curated upstream skills (`mattpocock` + `pstack`, including `poteto-mode`, `architect`, `tdd`, etc.)
+2. **`agents/`** (`~/.gemini/config/agents/`):
+   - `fast-runner.md` (`flash` / Gemini Helium — test/build execution, log compression, parallel bounded edits)
+   - `gemini-fallback.md` (`pro` / Gemini Neon — read-only large-context sweeps and rate-limit fallback)
+3. **`skills/`** (`~/.gemini/config/skills/`, with `save` and `load` also mirrored to `~/.codex/skills/` when Codex is installed):
+   - `skills/kele/` & `skills/dune-init/` — Project scaffolding, planning, spec audit, hooks guardrails, and comment cleanup adapted from [kuidream/kele-ai-skills](https://github.com/kuidream/kele-ai-skills) (grokbot, gstack, and `poteto-mode` stripped; review wired to `codex-worker`), plus automatic installation of its 7 curated upstream skills (`grill-with-docs`, `improve-codebase-architecture`, `architect`, `interrogate`, `create-verification-skill`, `maintain-verification-skill`, `tdd`)
    - `skills/save/` — Global `/save` skill: ultra-minimal `HANDOFF.md` merge for `/compact` and cross-session handoff
    - `skills/load/` — Global `/load` skill: read `AGENTS.md` + `HANDOFF.md` and reconcile them with live Git state when starting a new conversation (read-only)
    - `skills/sync-config/` — Global `/sync-config` skill for pulling updates (`pull`) and checking local/remote diff (`status`) via `scripts/sync.*`
@@ -61,8 +64,8 @@ sh ./scripts/sync.sh
 - Force overwrite local Powertools `settings.json` & `custom.css`: `-SyncPowertoolsConfig` (Windows) / `--sync-powertools-config` (macOS/Linux)
 - Force reinstall/update CodeGraph (`tokless`): `-InstallCodegraph` (Windows) / `--install-codegraph` (macOS/Linux)
 - Skip CodeGraph installation: `-SkipCodegraph` (Windows) / `--skip-codegraph` (macOS/Linux)
-- Force update `kele`'s 8 upstream skills (`mattpocock` + `pstack`): `-UpdateKeleUpstream` (Windows) / `--update-kele-upstream` (macOS/Linux)
-- Skip `kele`'s 8 upstream skills: `-SkipKeleUpstream` (Windows) / `--skip-kele-upstream` (macOS/Linux)
+- Force update `kele`'s 7 upstream skills (`mattpocock` + `pstack`, excluding `poteto-mode`): `-UpdateKeleUpstream` (Windows) / `--update-kele-upstream` (macOS/Linux)
+- Skip `kele`'s 7 upstream skills: `-SkipKeleUpstream` (Windows) / `--skip-kele-upstream` (macOS/Linux)
 - Include optional personal `github-readme` skill: `-WithGithubReadme` (Windows) / `--with-github-readme` (macOS/Linux)
 - Install or update optional Codex CLI plugin without prompting: `-WithCodex` (Windows) / `--with-codex` (macOS/Linux)
 - Select Codex routing profile (`pro` default, `plus`, or `none`): `-CodexProfile pro|plus|none` (Windows) / `--codex-profile pro|plus|none` (macOS/Linux)

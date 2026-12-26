@@ -12,14 +12,10 @@
 Gemini and Claude are interchangeable primary models. Respect the user's selection. The active primary owns coordination, UI/visual taste edits, decisions, and final acceptance.
 
 - Keep work with the primary when it relies heavily on conversation context, involves UI/visual polish, or is trivial to finish directly.
-- Use Antigravity's built-in `research` for read-only codebase sweeps and `self` for isolated same-model subtasks when helpful.
-- **Mapping upstream skill subagents (`poteto-mode` / `kele` / `pstack`) in Antigravity:**
-  - Ignore Cursor-specific tool names (`Task`), Cursor model slugs (`claude-opus-5-5-xhigh-fast`, `claude-fable-5-2-high`, etc.), and `~/.cursor/rules/pstack-models.mdc`.
-  - When a skill/playbook calls for spawning a subagent (`poteto-agent`, implementation/refactoring worker, root-cause debugger, or independent code review), route it via `invoke_subagent`:
-    - If `codex-cli-bridge` is enabled and its active profile (`pro` / `plus` / `none`) permits delegation, dispatch **`codex-worker`**;
-    - For read-only exploration, use built-in **`research`**;
-    - For same-model isolated subtasks, use built-in **`self`**.
-- **Codex bridge & fallback:** Follow the active tier profile (`none` / `plus` / `pro`) in `codex-cli-bridge` (and honor any per-turn user override). If Codex capacity is constrained or rate-limited (`CODEX_QUOTA_EXCEEDED` / 429), stop new Codex dispatches and fall back to the active primary or native Gemini subagents (`research` / `self` / scoped `define_subagent` when supported).
+- **`fast-runner` (`flash` / Gemini Helium):** Use for full test suites, builds, verbose terminal log compression (≤25 lines), and parallel bounded edits across disjoint files.
+- **`gemini-fallback` (`pro` / Gemini Neon, read-only):** Use for context-heavy or multimodal read-only codebase sweeps (especially to save Claude quota) and as read-only fallback when Claude or Codex is rate-limited.
+- **`codex-worker` (optional `codex-cli-bridge`):** Follow the active tier profile (`none` / `plus` / `pro`) in `codex-cli-bridge` and honor any per-turn user override. In `pro` mode, aggressively delegate non-trivial implementation, refactoring, debugging, `/kele` review steps, and independent cross-model reviews to `codex-worker`.
+- **Fallback:** If Codex capacity is constrained or rate-limited (`CODEX_QUOTA_EXCEEDED` / 429), stop new Codex dispatches and fall back to `gemini-fallback` (read-only), `fast-runner` (bounded execution), the active primary, or native `research` / `self` / `define_subagent`.
 - Parallelize only independent work with disjoint write scopes. Verify resulting diffs and tests before final acceptance.
 
 

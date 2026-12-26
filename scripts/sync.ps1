@@ -29,15 +29,13 @@ New-Item -ItemType Directory -Force -Path $GeminiDir, $AgentsDir, $SkillsDir, $P
 Copy-Item -Force (Join-Path $RepoRoot "GEMINI.md") (Join-Path $GeminiDir "GEMINI.md")
 Write-Host "[OK] Synced GEMINI.md -> $GeminiDir\GEMINI.md"
 
-# 2. Remove deprecated global subagents (replaced by built-ins + codex-worker)
+# 2. Sync global subagents (fast-runner, gemini-fallback) & remove deprecated ones
 $LegacyAgents = @(
     "pro-planner.md",
     "claude-auditor.md",
     "high-auditor.md",
-    "fast-runner.md",
     "core-architect.md",
-    "code-auditor.md",
-    "gemini-fallback.md"
+    "code-auditor.md"
 )
 foreach ($legacy in $LegacyAgents) {
     $legacyPath = Join-Path $AgentsDir $legacy
@@ -85,19 +83,25 @@ if (Test-Path $CodexHomeDir) {
     }
 }
 
-# 3c. Install or update kele's 8 curated upstream skills (mattpocock + pstack) if missing or forced
+# 3c. Remove deprecated poteto-mode & install/update kele's 7 curated upstream skills (mattpocock + pstack)
+foreach ($stalePoteto in @((Join-Path $SkillsDir "poteto-mode"), (Join-Path $HOME ".agents\skills\poteto-mode"))) {
+    if (Test-Path $stalePoteto) {
+        Remove-Item -Recurse -Force $stalePoteto
+        Write-Host "[CLEAN] Removed deprecated skill: $stalePoteto"
+    }
+}
+
 $KeleUpstreamScript = Join-Path $RepoRoot "skills\kele\scripts\sync_upstream.py"
 $KeleUpstreamNames = @(
     "grill-with-docs",
     "improve-codebase-architecture",
-    "poteto-mode",
     "architect",
     "interrogate",
     "create-verification-skill",
     "maintain-verification-skill",
     "tdd"
 )
-$KeleUpstreamReady = (Test-Path (Join-Path $SkillsDir "poteto-mode\SKILL.md")) -and (Test-Path (Join-Path $SkillsDir "grill-with-docs\SKILL.md"))
+$KeleUpstreamReady = (Test-Path (Join-Path $SkillsDir "architect\SKILL.md")) -and (Test-Path (Join-Path $SkillsDir "grill-with-docs\SKILL.md"))
 if ((Test-Path $KeleUpstreamScript) -and (-not $SkipKeleUpstream) -and ($UpdateKeleUpstream -or (-not $KeleUpstreamReady))) {
     $KeleAction = if ($UpdateKeleUpstream) { "update" } else { "install" }
     Write-Host "[INFO] Running kele upstream skills $KeleAction (mattpocock + pstack) ..."

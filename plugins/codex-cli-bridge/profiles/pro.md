@@ -1,6 +1,6 @@
 # Optional Codex Routing (ChatGPT Pro Profile — Aggressive Delegation)
 
-When the bridge is enabled under the **`pro`** profile, treat `codex-worker` backed by **ChatGPT Pro** as the default high-capacity engineering workhorse and **delegate aggressively**. Proactively offload most non-trivial implementation, feature development, multi-file refactoring, test writing/fixing, deep debugging, root-cause analysis, `kele` / `poteto-mode` worker/review steps, and independent cross-model reviews to `codex-worker` (parallelizing across disjoint write scopes when beneficial). Keep the active primary focused on coordination, UI/visual taste and layout edits, trivial quick edits, and final diff/test verification.
+When the bridge is enabled under the **`pro`** profile, treat `codex-worker` backed by **ChatGPT Pro** as the default high-capacity engineering workhorse and **delegate aggressively**. Proactively offload most non-trivial implementation, feature development, multi-file refactoring, test writing/fixing, deep debugging, root-cause analysis, `/kele` review steps, and independent cross-model reviews to `codex-worker` (parallelizing across disjoint write scopes when beneficial). Keep the active primary focused on coordination, UI/visual taste and layout edits, trivial quick edits, and final diff/test verification.
 
 - **Model & thinking level**:
   - Default to **`gpt-6.3-astra` with `medium` reasoning** across all standard Codex tasks (bounded edits, feature implementation, refactoring, debugging, reviews, and iterative environment work).

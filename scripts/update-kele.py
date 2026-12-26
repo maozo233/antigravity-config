@@ -124,11 +124,12 @@ def patch_kele(skills_dir: Path) -> None:
     testing_md.write_text(testing_text, encoding="utf-8", newline="\n")
     print("[PATCH] Wired codex-worker review in skills/kele/references/testing.md")
 
-    # 5. Strip gstack installation support from skills/kele/scripts/sync_upstream.py
+    # 5. Strip gstack and poteto-mode from skills/kele/scripts/sync_upstream.py
     sync_up = kele_dir / "scripts" / "sync_upstream.py"
     up_text = sync_up.read_text(encoding="utf-8")
     up_text = remove_line_matching(up_text, r'^GSTACK_URL\s*=[^\r\n]*\r?\n', "sync_upstream GSTACK_URL")
     up_text = remove_line_matching(up_text, r'^GSTACK_SKILLS\s*=[^\r\n]*\r?\n', "sync_upstream GSTACK_SKILLS")
+    up_text = remove_line_matching(up_text, r'^[ \t]*"poteto-mode",\r?\n', "sync_upstream poteto-mode entry")
     up_text = remove_line_matching(up_text, r'^[ \t]*parser\.add_argument\("--with-gstack"[^\r\n]*\r?\n', "sync_upstream --with-gstack arg")
     up_text = remove_line_matching(up_text, r'^[ \t]*if args\.with_gstack:\r?\n[ \t]*selected\.add\("gstack"\)\r?\n', "sync_upstream with_gstack branch")
     up_text = remove_line_matching(up_text, r'^[ \t]*if "gstack" in selected:\r?\n[ \t]*if not sync_gstack\(\):\r?\n[ \t]*failures\.append\("gstack"\)\r?\n', "sync_upstream sync_gstack call")
@@ -136,7 +137,7 @@ def patch_kele(skills_dir: Path) -> None:
     up_text = remove_line_matching(up_text, r'def sync_gstack\(\) -> bool:[\s\S]*?(?=\ndef )', "sync_upstream sync_gstack def")
     up_text = up_text.replace("all、mattpocock、pstack、gstack", "all、mattpocock、pstack")
     sync_up.write_text(up_text, encoding="utf-8", newline="\n")
-    print("[PATCH] Stripped gstack support from skills/kele/scripts/sync_upstream.py")
+    print("[PATCH] Stripped gstack & poteto-mode from skills/kele/scripts/sync_upstream.py")
 
     # 6. Strict post-check: zero grokbot / sandbox-prompt / gstack leaks allowed
     leaks: list[str] = []

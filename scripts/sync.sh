@@ -60,8 +60,8 @@ mkdir -p "$GEMINI_DIR" "$AGENTS_DIR" "$SKILLS_DIR" "$POWERTOOLS_DATA_DIR"
 cp -f "$REPO_ROOT/GEMINI.md" "$GEMINI_DIR/GEMINI.md"
 echo "[OK] Synced GEMINI.md -> $GEMINI_DIR/GEMINI.md"
 
-# 2. Remove deprecated global subagents (replaced by built-ins + codex-worker)
-for legacy in pro-planner.md claude-auditor.md high-auditor.md fast-runner.md core-architect.md code-auditor.md gemini-fallback.md; do
+# 2. Sync global subagents (fast-runner, gemini-fallback) & remove deprecated ones
+for legacy in pro-planner.md claude-auditor.md high-auditor.md core-architect.md code-auditor.md; do
   if [ -f "$AGENTS_DIR/$legacy" ]; then
     rm -f "$AGENTS_DIR/$legacy"
     echo "[CLEAN] Removed legacy agent: $legacy"
@@ -108,10 +108,17 @@ if [ -d "$CODEX_HOME_DIR" ]; then
   done
 fi
 
-# 3c. Install or update kele's 8 curated upstream skills (mattpocock + pstack) if missing or forced
+# 3c. Remove deprecated poteto-mode & install/update kele's 7 curated upstream skills (mattpocock + pstack)
+for stale_poteto in "$SKILLS_DIR/poteto-mode" "$HOME/.agents/skills/poteto-mode"; do
+  if [ -d "$stale_poteto" ]; then
+    rm -rf "$stale_poteto"
+    echo "[CLEAN] Removed deprecated skill: $stale_poteto"
+  fi
+done
+
 KELE_UPSTREAM_SCRIPT="$REPO_ROOT/skills/kele/scripts/sync_upstream.py"
 KELE_UPSTREAM_READY=0
-if [ -f "$SKILLS_DIR/poteto-mode/SKILL.md" ] && [ -f "$SKILLS_DIR/grill-with-docs/SKILL.md" ]; then
+if [ -f "$SKILLS_DIR/architect/SKILL.md" ] && [ -f "$SKILLS_DIR/grill-with-docs/SKILL.md" ]; then
   KELE_UPSTREAM_READY=1
 fi
 if [ -f "$KELE_UPSTREAM_SCRIPT" ] && [ "$SKIP_KELE_UPSTREAM" -eq 0 ] && { [ "$UPDATE_KELE_UPSTREAM" -eq 1 ] || [ "$KELE_UPSTREAM_READY" -eq 0 ]; }; then
@@ -125,7 +132,7 @@ if [ -f "$KELE_UPSTREAM_SCRIPT" ] && [ "$SKIP_KELE_UPSTREAM" -eq 0 ] && { [ "$UP
   fi
   # Mirror into Antigravity's global ~/.gemini/config/skills/ directory
   AGENTS_SKILLS_ROOT="$HOME/.agents/skills"
-  for up_name in grill-with-docs improve-codebase-architecture poteto-mode architect interrogate create-verification-skill maintain-verification-skill tdd; do
+  for up_name in grill-with-docs improve-codebase-architecture architect interrogate create-verification-skill maintain-verification-skill tdd; do
     if [ -d "$AGENTS_SKILLS_ROOT/$up_name" ]; then
       mkdir -p "$SKILLS_DIR/$up_name"
       cp -R "$AGENTS_SKILLS_ROOT/$up_name/." "$SKILLS_DIR/$up_name/"

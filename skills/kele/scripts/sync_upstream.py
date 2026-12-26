@@ -19,7 +19,6 @@ MATTOCOCK_SKILLS = (
     ("skills/engineering/improve-codebase-architecture", "improve-codebase-architecture"),
 )
 PSTACK_CORE = (
-    "poteto-mode",
     "architect",
     "interrogate",
     "create-verification-skill",
