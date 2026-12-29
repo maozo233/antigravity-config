@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Pull kuidream/kele-ai-skills upstream, strip grokbot prompts, and wire codex-worker review."""
 
 from __future__ import annotations
 
@@ -38,13 +37,11 @@ def patch_kele(skills_dir: Path) -> None:
     kele_dir = skills_dir / "kele"
     refs_dir = kele_dir / "references"
 
-    # 1. Remove grokbot sandbox prompt reference completely
     sandbox_file = refs_dir / "sandbox-prompt.md"
     if sandbox_file.exists():
         sandbox_file.unlink()
         print("[PATCH] Removed skills/kele/references/sandbox-prompt.md")
 
-    # 2. Strip grokbot paragraphs from skills/kele/SKILL.md and wire codex-worker review
     skill_md = kele_dir / "SKILL.md"
     text = skill_md.read_text(encoding="utf-8")
     text = remove_line_matching(
@@ -81,7 +78,6 @@ def patch_kele(skills_dir: Path) -> None:
     skill_md.write_text(text, encoding="utf-8", newline="\n")
     print("[PATCH] Cleaned grokbot refs & wired codex-worker in skills/kele/SKILL.md")
 
-    # 3. Strip grokbot paragraph from skills/kele/references/plan.md
     plan_md = refs_dir / "plan.md"
     plan_text = plan_md.read_text(encoding="utf-8")
     plan_text = remove_line_matching(
@@ -93,7 +89,6 @@ def patch_kele(skills_dir: Path) -> None:
     plan_md.write_text(plan_text, encoding="utf-8", newline="\n")
     print("[PATCH] Cleaned grokbot ref in skills/kele/references/plan.md")
 
-    # 3b. Strip sandbox-prompt references from skills/kele/references/spec-audit.md
     spec_audit_md = refs_dir / "spec-audit.md"
     spec_text = spec_audit_md.read_text(encoding="utf-8")
     spec_text = remove_line_matching(
@@ -110,7 +105,6 @@ def patch_kele(skills_dir: Path) -> None:
     spec_audit_md.write_text(spec_text, encoding="utf-8", newline="\n")
     print("[PATCH] Cleaned sandbox-prompt refs in skills/kele/references/spec-audit.md")
 
-    # 4. Wire codex-worker review guidance in skills/kele/references/testing.md
     testing_md = refs_dir / "testing.md"
     testing_text = testing_md.read_text(encoding="utf-8")
     target = "用户这次明确要求审查时，可以做一次单模型或轻量审查。"
@@ -124,7 +118,6 @@ def patch_kele(skills_dir: Path) -> None:
     testing_md.write_text(testing_text, encoding="utf-8", newline="\n")
     print("[PATCH] Wired codex-worker review in skills/kele/references/testing.md")
 
-    # 5. Strip gstack and poteto-mode from skills/kele/scripts/sync_upstream.py
     sync_up = kele_dir / "scripts" / "sync_upstream.py"
     up_text = sync_up.read_text(encoding="utf-8")
     up_text = remove_line_matching(up_text, r'^GSTACK_URL\s*=[^\r\n]*\r?\n', "sync_upstream GSTACK_URL")
@@ -139,7 +132,6 @@ def patch_kele(skills_dir: Path) -> None:
     sync_up.write_text(up_text, encoding="utf-8", newline="\n")
     print("[PATCH] Stripped gstack & poteto-mode from skills/kele/scripts/sync_upstream.py")
 
-    # 6. Strict post-check: zero grokbot / sandbox-prompt / gstack leaks allowed
     leaks: list[str] = []
     for skill_name in MANAGED_SKILLS:
         for path in (skills_dir / skill_name).rglob("*"):
