@@ -9,3 +9,9 @@ __pycache__/
 scripts/export.ps1
 scripts/export.sh
 skills/push-config/
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
