@@ -25,11 +25,9 @@ $PowertoolsDataDir = Join-Path $GeminiDir "antigravity\plugin_data\agy-powertool
 
 New-Item -ItemType Directory -Force -Path $GeminiDir, $AgentsDir, $SkillsDir, $PowertoolsDataDir | Out-Null
 
-# 1. Sync global rules (GEMINI.md: HANDOFF + AGENTS.md reminder + parallel scheduling + language)
 Copy-Item -Force (Join-Path $RepoRoot "GEMINI.md") (Join-Path $GeminiDir "GEMINI.md")
 Write-Host "[OK] Synced GEMINI.md -> $GeminiDir\GEMINI.md"
 
-# 2. Sync global subagents (fast-runner, gemini-fallback) & remove deprecated ones
 $LegacyAgents = @(
     "pro-planner.md",
     "claude-auditor.md",
@@ -53,7 +51,6 @@ if (Test-Path $RepoAgentsDir) {
     }
 }
 
-# 3. Sync global skills (github-readme is opt-in via -WithGithubReadme)
 Get-ChildItem -Path (Join-Path $RepoRoot "skills") -Directory | ForEach-Object {
     if ($_.Name -eq "github-readme" -and (-not $WithGithubReadme)) {
         Write-Host "[INFO] Skipped optional skill: github-readme (pass -WithGithubReadme to install/update)"
@@ -65,7 +62,6 @@ Get-ChildItem -Path (Join-Path $RepoRoot "skills") -Directory | ForEach-Object {
     Write-Host "[OK] Synced skill -> $TargetSkillDir"
 }
 
-# 3b. Mirror cross-tool skills into ~/.codex/skills if Codex is installed
 $CodexHomeDir = Join-Path $HOME ".codex"
 if (Test-Path $CodexHomeDir) {
     $CodexSkillsDir = Join-Path $CodexHomeDir "skills"
@@ -83,7 +79,6 @@ if (Test-Path $CodexHomeDir) {
     }
 }
 
-# 3c. Remove deprecated poteto-mode & install/update kele's 7 curated upstream skills (mattpocock + pstack)
 foreach ($stalePoteto in @((Join-Path $SkillsDir "poteto-mode"), (Join-Path $HOME ".agents\skills\poteto-mode"))) {
     if (Test-Path $stalePoteto) {
         Remove-Item -Recurse -Force $stalePoteto
@@ -107,7 +102,6 @@ if ((Test-Path $KeleUpstreamScript) -and (-not $SkipKeleUpstream) -and ($UpdateK
     Write-Host "[INFO] Running kele upstream skills $KeleAction (mattpocock + pstack) ..."
     $pyCmd = if (Get-Command python3 -ErrorAction SilentlyContinue) { "python3" } else { "python" }
     & $pyCmd $KeleUpstreamScript $KeleAction
-    # Mirror into Antigravity's global ~/.gemini/config/skills/ directory
     $AgentsSkillsRoot = Join-Path $HOME ".agents\skills"
     foreach ($upName in $KeleUpstreamNames) {
         $srcUp = Join-Path $AgentsSkillsRoot $upName
@@ -122,7 +116,6 @@ if ((Test-Path $KeleUpstreamScript) -and (-not $SkipKeleUpstream) -and ($UpdateK
     Write-Host "[INFO] Kele upstream skills already installed (or skipped; pass -UpdateKeleUpstream to refresh)."
 }
 
-# 4. Install/update Agy Powertools automatically if missing (or forced)
 $ShouldInstallPowertools = (-not $SkipPowertools) -and ($InstallPowertools -or (-not (Test-Path (Join-Path $PowertoolsPluginDir "plugin.json"))))
 if ($ShouldInstallPowertools) {
     $TempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("agy-powertools-" + [guid]::NewGuid().ToString("N"))
@@ -142,7 +135,6 @@ if ($ShouldInstallPowertools) {
     Write-Host "[INFO] Agy Powertools already installed (or skipped)."
 }
 
-# 5. Seed Agy Powertools settings & custom.css on first install only (preserve local edits unless forced)
 $PowertoolsSrcDir = Join-Path $RepoRoot "powertools"
 foreach ($file in @("settings.json", "custom.css")) {
     $src = Join-Path $PowertoolsSrcDir $file
@@ -157,7 +149,6 @@ foreach ($file in @("settings.json", "custom.css")) {
     }
 }
 
-# 6. Install/wire CodeGraph via tokless if missing (or forced), then re-sync clean GEMINI.md
 $McpConfigPath = Join-Path $ConfigDir "mcp_config.json"
 $CodegraphWired = (Test-Path $McpConfigPath) -and ((Get-Content -Raw $McpConfigPath) -match '"codegraph"')
 $ShouldInstallCodegraph = (-not $SkipCodegraph) -and ($InstallCodegraph -or (-not $CodegraphWired))
@@ -180,14 +171,12 @@ if ($ShouldInstallCodegraph) {
     }
     Write-Host "[INFO] Wiring CodeGraph for Antigravity via tokless ..."
     & $ToklessExe --agents antigravity --tools codegraph --no-autostart --no-project
-    # Re-apply repo GEMINI.md to strip any extra default blocks (e.g. Principles) appended by tokless
     Copy-Item -Force (Join-Path $RepoRoot "GEMINI.md") (Join-Path $GeminiDir "GEMINI.md")
     Write-Host "[OK] Wired CodeGraph and restored clean GEMINI.md"
 } else {
     Write-Host "[INFO] CodeGraph already wired (or skipped)."
 }
 
-# Ensure .codegraph/ is ignored globally by Git
 $GlobalIgnore = (git config --global core.excludesfile)
 if (-not $GlobalIgnore) {
     $GlobalIgnore = Join-Path $HOME ".gitignore_global"
@@ -202,12 +191,6 @@ if ($IgnoreLines -notcontains ".codegraph/") {
     Write-Host "[OK] Added .codegraph/ -> $GlobalIgnore"
 }
 
-# 7. Optional: install or update the ChatGPT Pro (Codex) subagent plugin.
-#    Always asks (install AND update) unless -WithCodex / -SkipCodex is given.
-#    Non-interactive runs without a flag skip it and leave any existing copy untouched.
-#    plugin.json ships with "disabled": true, so a fresh install starts disabled; once the
-#    user enables it in Antigravity Customizations, that choice wins over the manifest and
-#    survives later updates.
 $CodexSrcDir = Join-Path $RepoRoot "plugins\codex-cli-bridge"
 $CodexDstDir = Join-Path $ConfigDir "plugins\codex-cli-bridge"
 $LegacyCodexDir = Join-Path $ConfigDir "plugins\codex-plus-bridge"
